@@ -1,9 +1,11 @@
 @php
     /** @var \App\Models\User $user */
+    $hasProfileDataErrors = $errors->hasAny(['name', 'email', 'phone']);
+    $defaultPhone = $user->managementCompany?->contact_phone ?? $user->phone;
 @endphp
 
 <div class="modal fade" id="editPerfilModal" tabindex="-1" aria-labelledby="editPerfilModalLabel" aria-hidden="true"
-    @if ($hasProfileErrors) data-auto-open="true" @endif>
+    @if ($hasProfileErrors ?? false) data-auto-open="true" @endif>
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header">
@@ -22,8 +24,10 @@
                             @method('PUT')
 
                             <div class="mb-3">
-                                <label for="name" class="form-label small">Nombre</label>
-                                <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required autocomplete="name"
+                                <label for="profile_name" class="form-label small">Nombre</label>
+                                <input id="profile_name" name="name" type="text"
+                                    value="{{ $hasProfileDataErrors ? old('name', $user->name) : $user->name }}"
+                                    required autocomplete="name"
                                     @class(['form-control', 'is-invalid' => $errors->has('name')])>
                                 @error('name')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -31,8 +35,10 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="email" class="form-label small">Correo electrónico</label>
-                                <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required autocomplete="email"
+                                <label for="profile_email" class="form-label small">Correo electrónico</label>
+                                <input id="profile_email" name="email" type="email"
+                                    value="{{ $hasProfileDataErrors ? old('email', $user->email) : $user->email }}"
+                                    required autocomplete="email"
                                     @class(['form-control', 'is-invalid' => $errors->has('email')])>
                                 @error('email')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -40,8 +46,10 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="phone" class="form-label small">Teléfono <span class="text-white-50">(opcional)</span></label>
-                                <input id="phone" name="phone" type="tel" value="{{ old('phone', $user->managementCompany?->contact_phone ?? $user->phone) }}" autocomplete="tel"
+                                <label for="profile_phone" class="form-label small">Teléfono <span class="text-white-50">(opcional)</span></label>
+                                <input id="profile_phone" name="phone" type="tel"
+                                    value="{{ $hasProfileDataErrors ? old('phone', $defaultPhone) : $defaultPhone }}"
+                                    autocomplete="tel"
                                     @class(['form-control', 'is-invalid' => $errors->has('phone')])>
                                 @error('phone')
                                     <div class="invalid-feedback">{{ $message }}</div>

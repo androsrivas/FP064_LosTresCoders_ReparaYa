@@ -28,7 +28,6 @@ Route::middleware('auth')->group(function (): void {
 
     Route::prefix('perfil')->name('profile.')->controller(ProfileController::class)->group(function (): void {
         Route::get('/', 'show')->name('show');
-        Route::get('/editar', 'edit')->name('edit');
         Route::put('/', 'update')->name('update');
         Route::put('/password', 'updatePassword')->name('password');
     });

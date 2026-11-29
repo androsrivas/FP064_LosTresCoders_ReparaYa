@@ -25,15 +25,10 @@
                         Crear cuenta
                     </button>
                 @else
-                    @if (Route::has('profile.edit'))
-                        <a href="{{ route('profile.edit') }}" class="btn btn-outline-yellow btn-lg px-4">
-                            Ir a Mi Perfil
-                        </a>
-                    @elseif (Route::has('profile.show'))
-                        <a href="{{ route('profile.show') }}" class="btn btn-outline-yellow btn-lg px-4">
-                            Ir a Mi Perfil
-                        </a>
-                    @endif
+                    
+                    <a href="{{ route('profile.show') }}" class="btn btn-outline-yellow btn-lg px-4">
+                        Ir a Mis Gestiones
+                    </a>
                 @endguest
             </div>
         </div>
