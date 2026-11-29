@@ -90,13 +90,5 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware('role:tecnico')->prefix('tecnico')->name('technician.')->group(function (): void {
         Route::view('/', 'dashboard')->name('home');
     });
-    
-    Route::middleware('role:gestora')->prefix('gestora')->name('manager.')->group(function (): void {
-        Route::get('/', DashboardController::class)->name('home');
-    });
-    
-    Route::middleware('role:particular')->prefix('cliente')->name('customer.')->group(function (): void {
-        Route::get('/', DashboardController::class)->name('home');
-    });
 
 });
