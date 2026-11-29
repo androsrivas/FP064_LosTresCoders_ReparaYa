@@ -4,11 +4,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
-<<<<<<< HEAD
 use App\Http\Controllers\CommunityController;
-use App\Http\Controllers\DashboardController;
-=======
->>>>>>> origin/migration/laravel
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\HomeController;
@@ -50,10 +46,6 @@ Route::middleware('auth')->group(function (): void {
 
     // CRUD de comunidades (solo gestora)
     Route::middleware('role:gestora')->group(function (): void {
-        Route::prefix('gestora')->name('manager.')->group(function (): void {
-            Route::get('/', DashboardController::class)->name('home');
-        });
-
         Route::resource('comunidades', CommunityController::class)
             ->only(['store', 'update', 'destroy'])
             ->names('communities')
