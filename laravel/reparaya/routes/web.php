@@ -9,6 +9,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\SpecialityController;
+use App\Http\Controllers\Admin\TechnicianController;
 
 
 Route::get('/', function () {
@@ -64,6 +66,16 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function (): void {
         Route::view('/', 'dashboard')->name('home');
 
+        Route::resource('especialidades', SpecialityController::class)
+            ->names('specialities')
+            ->parameters(['especialidades' => 'speciality'])
+            ->except(['show']);
+
+        Route::resource('tecnicos', TechnicianController::class)
+            ->names('technicians')
+            ->parameters(['tecnicos' => 'technician'])
+            ->except(['show']);
+            
         // CRUD de usuarios (solo admin y particular; técnicos y gestoras tienen su propio CRUD)
         Route::resource('usuarios', UserController::class)
             ->except(['show'])
@@ -86,4 +98,5 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware('role:particular')->prefix('cliente')->name('customer.')->group(function (): void {
         Route::get('/', DashboardController::class)->name('home');
     });
+
 });
