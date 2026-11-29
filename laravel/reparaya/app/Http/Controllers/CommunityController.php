@@ -8,9 +8,9 @@ use App\Http\Requests\Community\StoreCommunityRequest;
 use App\Http\Requests\Community\UpdateCommunityRequest;
 use App\Models\Community;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
-class CommunityController extends Controller
+final class CommunityController extends Controller
 {
     public function store(StoreCommunityRequest $request): RedirectResponse
     {
@@ -32,16 +32,15 @@ class CommunityController extends Controller
             ->with('success', 'Comunidad actualizada correctamente.');
     }
 
-    public function destroy(Request $request, Community $community): RedirectResponse
+    public function destroy(Community $community): RedirectResponse
     {
-        $company = $request->user()->managementCompany;
-        abort_unless($company !== null && $community->management_company_id === $company->id, 403);
+        Gate::authorize('delete', $community);
 
         if ($community->incidents()->exists()) {
             return redirect()
                 ->route('profile.show')
                 ->with('active_tab', 'comunidades')
-                ->withErrors(['general' => 'No se puede eliminar la comunidad porque tiene incidencias asociadas.']);
+                ->withErrors(['general' => 'No se puede eliminar una comunidad que tiene incidencias asociadas.']);
         }
 
         $community->delete();

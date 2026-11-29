@@ -116,6 +116,26 @@ final class CommunityCrudTest extends TestCase
         $this->assertDatabaseCount('communities', 0);
     }
 
+    public function test_update_community_validation_errors_are_stored_in_update_error_bag(): void
+    {
+        $community = $this->createCommunity($this->company, $this->zone);
+
+        $this->actingAs($this->managerUser)
+            ->withSession(['_token' => 'test-token'])
+            ->put(route('communities.update', $community), [
+                '_token' => 'test-token',
+                'name' => 'A',
+                'address' => 'C/ 1',
+                'zone_id' => 99999,
+            ])
+            ->assertSessionHasErrorsIn('updateCommunity', ['name', 'address', 'zone_id']);
+
+        $this->assertDatabaseHas('communities', [
+            'id' => $community->id,
+            'name' => $community->name,
+        ]);
+    }
+
     public function test_property_manager_can_update_own_community(): void
     {
         $newZone = Zone::create(['name' => 'Norte']);

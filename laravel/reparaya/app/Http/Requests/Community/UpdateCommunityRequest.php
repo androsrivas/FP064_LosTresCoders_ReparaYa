@@ -22,10 +22,8 @@ class UpdateCommunityRequest extends FormRequest
         $community = $this->route('community');
 
         return $user !== null
-            && $user->hasRole(UserRole::PropertyManager)
-            && $user->managementCompany !== null
             && $community !== null
-            && $community->management_company_id === $user->managementCompany->id;
+            && $user->can('update', $community);
     }
 
     /**

@@ -138,7 +138,7 @@
     </div>
 
     {{-- MODAL 1: EDITAR PERFIL Y CONTRASEÑA --}}
-    @include('profile.edit')
+    @include('profile.partials.edit', ['hasProfileErrors' => $hasProfileErrors])
 
     {{-- MODAL 2: NUEVA INCIDENCIA --}}
     <div class="modal fade" id="nuevaIncidenciaModal" tabindex="-1" aria-labelledby="nuevaIncidenciaModalLabel" aria-hidden="true"
@@ -246,7 +246,6 @@
                         @csrf
                         @method('PUT')
                         <input type="hidden" name="_community_action" id="edit_community_action" value="{{ old('_community_action', '') }}">
-                        <input type="hidden" name="_community_id" id="edit_community_id" value="{{ old('_community_id', '') }}">
 
                         <div class="modal-body">
                             <div class="mb-3">

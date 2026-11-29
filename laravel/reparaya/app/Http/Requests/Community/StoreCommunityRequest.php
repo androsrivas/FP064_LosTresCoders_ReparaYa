@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Community;
 
-use App\Enums\UserRole;
+use App\Models\Community;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreCommunityRequest extends FormRequest
@@ -19,8 +19,7 @@ class StoreCommunityRequest extends FormRequest
         $user = $this->user();
 
         return $user !== null
-            && $user->hasRole(UserRole::PropertyManager)
-            && $user->managementCompany !== null;
+            && $user->can('create', Community::class);
     }
 
     /**
