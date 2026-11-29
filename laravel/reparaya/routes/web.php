@@ -8,6 +8,7 @@ use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Technician\AgendaController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\SpecialityController;
 use App\Http\Controllers\Admin\TechnicianController;
@@ -44,6 +45,10 @@ Route::middleware('auth')->group(function (): void {
             ->name('incidents.cancel');
     });
 
+    // Foro / comentarios de incidencia (autorización controlada por IncidentPolicy::comment)
+    Route::post('/incidencias/{incident}/comentarios', [IncidentController::class, 'storeComment'])
+        ->name('incidents.comments.store');
+
     // CRUD de comunidades (solo gestora)
     Route::middleware('role:gestora')->group(function (): void {
         Route::resource('comunidades', CommunityController::class)
@@ -75,10 +80,24 @@ Route::middleware('auth')->group(function (): void {
         Route::patch('/usuarios/{user}/restaurar', [UserController::class, 'restore'])
             ->withTrashed()
             ->name('users.restore');
+
+        // Gestión de incidencias por el administrador
+        Route::patch('/incidencias/{incident}/asignar-tecnico', [IncidentController::class, 'assignTechnician'])
+            ->name('incidents.assign-technician');
+        Route::patch('/incidencias/{incident}', [IncidentController::class, 'updateByAdmin'])
+            ->name('incidents.update');
+        Route::patch('/incidencias/{incident}/cancelar', [IncidentController::class, 'cancelByAdmin'])
+            ->name('incidents.cancel');
     });
     
+    // Panel y acciones del técnico
     Route::middleware('role:tecnico')->prefix('tecnico')->name('technician.')->group(function (): void {
-        Route::view('/', 'dashboard')->name('home');
+        Route::get('/', [AgendaController::class, 'index'])->name('home');
+    });
+
+    Route::middleware('role:tecnico')->group(function (): void {
+        Route::patch('/incidencias/{incident}/estado', [IncidentController::class, 'advanceStatus'])
+            ->name('incidents.advance-status');
     });
     
 });
