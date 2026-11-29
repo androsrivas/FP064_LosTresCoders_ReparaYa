@@ -213,11 +213,10 @@ document.querySelectorAll('.js-edit-community').forEach((btn) => {
         const form = document.getElementById('editCommunityForm');
         if (!form) return;
 
-        const { action, id, name, address, zoneId } = btn.dataset;
+        const { action, name, address, zoneId } = btn.dataset;
 
         form.action = action;
         document.getElementById('edit_community_action').value = action;
-        document.getElementById('edit_community_id').value = id;
         document.getElementById('edit_community_name').value = name;
         document.getElementById('edit_community_address').value = address;
         document.getElementById('edit_community_zone_id').value = zoneId ?? '';
