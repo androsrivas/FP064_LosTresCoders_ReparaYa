@@ -4,11 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Enums\IncidentStatus;
+use App\Enums\Urgency;
 use App\Enums\UserRole;
+use App\Models\Commission;
+use App\Models\Community;
+use App\Models\Incident;
 use App\Models\ManagementCompany;
+use App\Models\Speciality;
 use App\Models\User;
 use App\Models\Zone;
+use Database\Seeders\SpecialitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class ProfileTest extends TestCase
@@ -27,6 +35,76 @@ final class ProfileTest extends TestCase
             ->get(route('profile.show'))
             ->assertOk()
             ->assertSee('Laura Gómez');
+    }
+
+    public function test_legacy_profile_edit_route_is_not_found(): void
+    {
+        $user = User::factory()->create([
+            'role' => UserRole::Customer,
+        ]);
+
+        $this->actingAs($user)
+            ->get('/perfil/editar')
+            ->assertNotFound();
+    }
+
+    public function test_property_manager_sees_settlements_tab_with_commissions(): void
+    {
+        $this->seed(SpecialitySeeder::class);
+
+        $zone = Zone::create(['name' => 'Centro']);
+
+        $managerUser = User::factory()->create([
+            'role' => UserRole::PropertyManager,
+            'name' => 'Laura Gestora',
+        ]);
+
+        $company = ManagementCompany::create([
+            'user_id' => $managerUser->id,
+            'name' => 'Fincas Mediterráneo SL',
+            'tax_id' => 'B12345678',
+            'contact_email' => 'mediterraneo@reparaya.test',
+            'contact_phone' => '931112233',
+            'commission_rate' => 10.00,
+        ]);
+
+        $community = Community::create([
+            'management_company_id' => $company->id,
+            'zone_id' => $zone->id,
+            'name' => 'Comunidad Parque Güell',
+            'address' => 'Calle Olot 15, Barcelona',
+        ]);
+
+        $speciality = Speciality::firstOrFail();
+
+        $incident = new Incident([
+            'speciality_id' => $speciality->id,
+            'community_id' => $community->id,
+            'description' => 'Reparación general de bajante.',
+            'address' => $community->address,
+            'service_date' => '2026-10-15 10:00:00',
+            'urgency' => Urgency::Standard,
+        ]);
+        $incident->reference = 'INC-TEST-' . Str::upper(Str::random(6));
+        $incident->client_id = $managerUser->id;
+        $incident->status = IncidentStatus::Finished;
+        $incident->save();
+
+        Commission::create([
+            'incident_id' => $incident->id,
+            'management_company_id' => $company->id,
+            'base_price' => 250.00,
+            'commission_rate' => 10.00,
+            'amount' => 25.00,
+            'finished_at' => '2026-10-16 12:00:00',
+        ]);
+
+        $this->actingAs($managerUser)
+            ->get(route('profile.show'))
+            ->assertOk()
+            ->assertSee('Liquidaciones')
+            ->assertSee($incident->reference)
+            ->assertSee('Comunidad Parque Güell');
     }
 
     public function test_customer_updating_profile_updates_users_phone(): void
