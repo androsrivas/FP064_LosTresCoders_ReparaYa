@@ -138,7 +138,7 @@
     </div>
 
     {{-- MODAL 1: EDITAR PERFIL Y CONTRASEÑA --}}
-    @include('profile.partials.edit-modal', ['hasProfileErrors' => $hasProfileErrors])
+    @include('profile.partials.edit', ['hasProfileErrors' => $hasProfileErrors])
 
     {{-- MODAL 2: NUEVA INCIDENCIA --}}
     <div class="modal fade" id="nuevaIncidenciaModal" tabindex="-1" aria-labelledby="nuevaIncidenciaModalLabel" aria-hidden="true"
