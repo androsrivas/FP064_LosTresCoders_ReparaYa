@@ -8,10 +8,9 @@ use App\Http\Requests\Community\StoreCommunityRequest;
 use App\Http\Requests\Community\UpdateCommunityRequest;
 use App\Models\Community;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
-class CommunityController extends Controller
+final class CommunityController extends Controller
 {
     public function store(StoreCommunityRequest $request): RedirectResponse
     {
