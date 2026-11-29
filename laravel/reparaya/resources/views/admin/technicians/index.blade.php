@@ -53,14 +53,17 @@
                                         Editar
                                     </a>
 
-                                    <form method="POST" action="{{ route('admin.technicians.destroy', $technician) }}"
-                                        onsubmit="return confirm('¿Seguro que deseas eliminar al técnico «{{ $technician->full_name }}»?');">
+                                <form method="POST" action="{{ route('admin.technicians.destroy', $technician) }}"
+                                        data-confirm-message="{{ '¿Seguro que deseas eliminar al técnico «' . $technician->full_name . '»?' }}"
+                                        onsubmit="return confirm(this.dataset.confirmMessage);">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger"
-                                            @disabled($technician->incidents_count > 0)>
-                                            Eliminar
-                                        </button>
+                                        <span @if ($technician->incidents_count > 0) title="No se puede eliminar mientras tenga incidencias asignadas" @endif>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                @disabled($technician->incidents_count > 0)>
+                                                Eliminar
+                                            </button>
+                                        </span>
                                     </form>
                                 </div>
                             </td>
