@@ -22,9 +22,11 @@ final class HomeTest extends TestCase
 
         ManagementCompany::create([
             'user_id' => $user->id,
-            'company_name' => 'Fincas Test SL',
-            'cif' => 'B12345678',
+            'name' => 'Fincas Test SL',
+            'tax_id' => 'B12345678',
+            'contact_email' => 'fincas.test@reparaya.test',
             'contact_phone' => '930000000',
+            'commission_rate' => 10.00,
         ]);
 
         $response = $this->actingAs($user)->get('/');
