@@ -4,22 +4,20 @@ declare(strict_types=1);
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+<<<<<<< HEAD
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\DashboardController;
+=======
+>>>>>>> origin/migration/laravel
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\SpecialityController;
 use App\Http\Controllers\Admin\TechnicianController;
 
 
-Route::get('/', function () {
-    $specialities = \App\Models\Speciality::orderBy('name')->get();
-    $communities = auth()->user()?->managementCompany?->communities()->orderBy('name')->get()
-        ?? collect();
-
-    return view('home', compact('specialities', 'communities'));
-})->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 // Sólo visitantes (un usuario autenticado es redirigido a su panel)
 Route::middleware('guest')->group(function (): void {
@@ -42,7 +40,7 @@ Route::middleware('auth')->group(function (): void {
     // CRUD de incidencias (compartido por particular y gestora)
     Route::middleware('role:particular,gestora')->group(function (): void {
         Route::resource('incidencias', IncidentController::class)
-            ->only(['index', 'store', 'show'])
+            ->only(['store', 'show'])
             ->names('incidents')
             ->parameters(['incidencias' => 'incident']);
         
@@ -90,5 +88,5 @@ Route::middleware('auth')->group(function (): void {
     Route::middleware('role:tecnico')->prefix('tecnico')->name('technician.')->group(function (): void {
         Route::view('/', 'dashboard')->name('home');
     });
-
+    
 });
