@@ -24,7 +24,7 @@ enum UserRole: string
     public function homeRoute(): string
     {
         return match ($this) {
-            self::Admin => 'admin.home',
+            self::Admin => 'technician.home', // Temporal hasta que el panel de administracion exista
             self::Technician => 'technician.home',
             self::Customer => 'home',
             self::PropertyManager => 'profile.show'

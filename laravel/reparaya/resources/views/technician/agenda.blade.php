@@ -15,7 +15,7 @@
 @section('content')
     <div class="container-fluid px-0">
         {{-- CABECERA Y CONMUTADOR DE VISTAS --}}
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-3 border-bottom border-secondary">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 pb-3 border-bottom border-secondary">
             <div>
                 <h1 class="h3 fw-bold text-light mb-1">
                     Agenda de <span class="text-yellow">Servicios</span>
@@ -38,81 +38,120 @@
             </div>
         </div>
 
-        {{-- GRID PRINCIPAL: IZQUIERDA (ESTADÍSTICAS + INCIDENCIAS) | DERECHA (CALENDARIO) --}}
-        <div class="row g-4 align-items-start">
-
-            {{-- COLUMNA IZQUIERDA: ESTADÍSTICAS + LISTA DE INCIDENCIAS PAGINADA --}}
-            <div class="col-lg-4 d-flex flex-column gap-4">
-
-                {{-- BLOQUE SUPERIOR: DESGLOSE DE ESTADÍSTICAS --}}
-                <div class="perfil-panel perfil-panel-accent p-3">
-                    <div class="perfil-panel-header d-flex align-items-center justify-content-between mb-3">
-                        <h2 class="h6 fw-bold mb-0">
-                            <span class="text-yellow">{{ $isAdmin ? 'Resumen Global' : 'Mis Estadísticas' }}</span>
-                        </h2>
-                        <span class="badge badge-yellow small">Hoy: {{ $stats['today'] }}</span>
-                    </div>
-
-                    <div class="row g-2">
-                        @if ($isAdmin)
-                            <div class="col-6">
-                                <div class="agenda-subcard p-2 rounded border border-secondary border-opacity-50">
-                                    <span class="d-block text-white-50 extra-small">Pendientes</span>
-                                    <span class="fs-5 fw-bold text-warning">{{ $stats['pending'] ?? 0 }}</span>
-                                </div>
-                            </div>
-                        @endif
-                        <div class="col-6">
-                            <div class="agenda-subcard p-2 rounded border border-secondary border-opacity-50">
-                                <span class="d-block text-white-50 extra-small">Asignadas</span>
-                                <span class="fs-5 fw-bold stat-value-assigned">{{ $stats['assigned'] }}</span>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="agenda-subcard p-2 rounded border border-secondary border-opacity-50">
-                                <span class="d-block text-white-50 extra-small">En curso</span>
-                                <span class="fs-5 fw-bold stat-value-in-progress">{{ $stats['in_progress'] }}</span>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="agenda-subcard p-2 rounded border border-secondary border-opacity-50">
-                                <span class="d-block text-white-50 extra-small">Finalizadas</span>
-                                <span class="fs-5 fw-bold stat-value-finished">{{ $stats['finished'] }}</span>
-                            </div>
-                        </div>
-                        @unless ($isAdmin)
-                            <div class="col-6">
-                                <div class="agenda-subcard p-2 rounded border border-secondary border-opacity-50">
-                                    <span class="d-block text-white-50 extra-small">Previstas hoy</span>
-                                    <span class="fs-5 fw-bold text-yellow">{{ $stats['today'] }}</span>
-                                </div>
-                            </div>
-                        @endunless
+        {{-- FILA 1: BARRA COMPACTA DE ESTADÍSTICAS --}}
+        <div class="row g-2 mb-4">
+            <div class="col-6 col-md">
+                <div class="agenda-subcard p-2 px-3 rounded border border-secondary border-opacity-50 d-flex align-items-center justify-content-between">
+                    <span class="text-light extra-small">Previstas hoy</span>
+                    <span class="fs-5 fw-bold text-yellow">{{ $stats['today'] }}</span>
+                </div>
+            </div>
+            @if ($isAdmin)
+                <div class="col-6 col-md">
+                    <div class="agenda-subcard p-2 px-3 rounded border border-secondary border-opacity-50 d-flex align-items-center justify-content-between">
+                        <span class="text-light extra-small">Pendientes</span>
+                        <span class="fs-5 fw-bold text-warning">{{ $stats['pending'] ?? 0 }}</span>
                     </div>
                 </div>
+            @endif
+            <div class="col-6 col-md">
+                <div class="agenda-subcard p-2 px-3 rounded border border-secondary border-opacity-50 d-flex align-items-center justify-content-between">
+                    <span class="text-light extra-small">Asignadas</span>
+                    <span class="fs-5 fw-bold stat-value-assigned">{{ $stats['assigned'] }}</span>
+                </div>
+            </div>
+            <div class="col-6 col-md">
+                <div class="agenda-subcard p-2 px-3 rounded border border-secondary border-opacity-50 d-flex align-items-center justify-content-between">
+                    <span class="text-light extra-small">En curso</span>
+                    <span class="fs-5 fw-bold stat-value-in-progress">{{ $stats['in_progress'] }}</span>
+                </div>
+            </div>
+            <div class="col-6 col-md">
+                <div class="agenda-subcard p-2 px-3 rounded border border-secondary border-opacity-50 d-flex align-items-center justify-content-between">
+                    <span class="text-light extra-small">Finalizadas</span>
+                    <span class="fs-5 fw-bold stat-value-finished">{{ $stats['finished'] }}</span>
+                </div>
+            </div>
+        </div>
 
-                {{-- BLOQUE INFERIOR: TARJETAS DE INCIDENCIAS (PAGINACIÓN 10 EN 10) --}}
-                <div class="perfil-panel perfil-panel-accent p-3">
-                    <div class="perfil-panel-header d-flex align-items-center justify-content-between mb-3">
-                        <h2 class="h6 fw-bold mb-0">
-                            <span class="text-yellow">{{ $isAdmin ? 'Incidencias Registradas' : 'Mis Incidencias' }}</span>
-                        </h2>
-                        <span class="badge badge-yellow rounded-pill">{{ $allIncidents->count() }}</span>
-                    </div>
+        {{-- FILA 2: CALENDARIO DINÁMICO A ANCHO COMPLETO --}}
+        <div class="perfil-panel perfil-panel-accent p-4 mb-4">
+            <div class="perfil-panel-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 fw-bold mb-0 text-yellow" id="tituloCalendario"></h2>
 
-                    @if ($allIncidents->isEmpty())
-                        <div class="text-center py-5 text-muted">
-                            <p class="mb-0 small">No hay incidencias registradas en la agenda.</p>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Navegar periodo">
+                    <button type="button" class="btn btn-outline-yellow fw-bold px-2" data-period-nav="-1" title="Periodo anterior">
+                        ‹
+                    </button>
+                    <button type="button" class="btn btn-outline-yellow fw-bold px-3" data-period-nav="0">
+                        Hoy
+                    </button>
+                    <button type="button" class="btn btn-outline-yellow fw-bold px-2" data-period-nav="1" title="Periodo siguiente">
+                        ›
+                    </button>
+                </div>
+            </div>
+
+            {{-- VISTA MENSUAL --}}
+            <div id="contenedorMensual">
+                <div class="row g-0 text-center fw-bold text-yellow border-bottom border-secondary mb-2 pb-2 extra-small text-uppercase">
+                    <div class="col">Lun</div>
+                    <div class="col">Mar</div>
+                    <div class="col">Mié</div>
+                    <div class="col">Jue</div>
+                    <div class="col">Vie</div>
+                    <div class="col">Sáb</div>
+                    <div class="col">Dom</div>
+                </div>
+                <div id="gridCalendarioMensual"></div>
+            </div>
+
+            {{-- VISTA SEMANAL --}}
+            <div id="contenedorSemanal" class="d-none">
+                <div id="gridCalendarioSemanal" class="d-flex flex-column gap-3"></div>
+            </div>
+
+            {{-- VISTA DIARIA --}}
+            <div id="contenedorDiario" class="d-none">
+                <div id="gridCalendarioDiario" class="d-flex flex-column gap-3"></div>
+            </div>
+        </div>
+
+        {{-- FILA 3: LISTADO HORIZONTAL DE INCIDENCIAS (REJILLA COMPACTA + PAGINACIÓN) --}}
+        <div class="perfil-panel perfil-panel-accent p-4">
+            <div class="perfil-panel-header d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <h2 class="h5 fw-bold mb-0">
+                        <span class="text-yellow">{{ $isAdmin ? 'Incidencias Registradas' : 'Mis Incidencias' }}</span>
+                    </h2>
+                    <span class="badge badge-yellow rounded-pill">{{ $allIncidents->count() }}</span>
+                </div>
+
+                @if ($allIncidents->isNotEmpty())
+                    <div id="agendaIncidentsPagination" class="d-flex align-items-center gap-3">
+                        <span class="extra-small text-light" id="agendaPaginationInfo"></span>
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Paginación de incidencias">
+                            <button type="button" class="btn btn-outline-yellow fw-bold px-2" id="agendaPrevPage" title="Anterior">‹</button>
+                            <button type="button" class="btn btn-outline-yellow fw-bold px-2" id="agendaNextPage" title="Siguiente">›</button>
                         </div>
-                    @else
-                        <div id="agendaIncidentsList" class="d-flex flex-column gap-3">
-                            @foreach ($allIncidents as $inc)
-                                @php
-                                    $isUrgent = $inc->urgency === \App\Enums\Urgency::Urgent;
-                                    $statusClass = $statusBadgeClasses[$inc->status->value] ?? 'badge-status-pendiente';
-                                @endphp
-                                <article class="agenda-subcard agenda-incident-card p-3 rounded border {{ $isUrgent ? 'border-danger border-opacity-75' : 'border-secondary border-opacity-50' }}"
-                                    data-incident-card>
+                    </div>
+                @endif
+            </div>
+
+            @if ($allIncidents->isEmpty())
+                <div class="text-center py-4 text-muted">
+                    <p class="mb-0 small">No hay incidencias registradas en la agenda.</p>
+                </div>
+            @else
+                <div id="agendaIncidentsList" class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+                    @foreach ($allIncidents as $inc)
+                        @php
+                            $isUrgent = $inc->urgency === \App\Enums\Urgency::Urgent;
+                            $statusClass = $statusBadgeClasses[$inc->status->value] ?? 'badge-status-pendiente';
+                        @endphp
+                        <div class="col" data-incident-card>
+                            <article class="agenda-subcard agenda-incident-card h-100 p-3 rounded border d-flex flex-column justify-content-between {{ $isUrgent ? 'border-danger border-opacity-75' : 'border-secondary border-opacity-50' }}">
+                                <div>
                                     <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
                                         <div class="d-flex align-items-center gap-1 flex-wrap">
                                             <span class="badge badge-yellow fw-bold">#{{ $inc->reference }}</span>
@@ -127,85 +166,31 @@
                                         {{ $inc->speciality?->name ?? 'Servicio General' }}
                                     </h3>
 
-                                    <p class="small text-light mb-2 agenda-line-clamp">
+                                    <p class="small text-light mb-2 text-truncate">
                                         {{ $inc->description ?? 'Sin descripción disponible.' }}
                                     </p>
+                                </div>
 
-                                    <div class="d-flex flex-column gap-1 text-white-50 extra-small mb-3">
+                                <div class="pt-2 border-top border-secondary border-opacity-25 d-flex align-items-end justify-content-between gap-2">
+                                    <div class="d-flex flex-column gap-1 text-light extra-small overflow-hidden">
                                         <span><strong>Fecha:</strong> {{ $inc->service_date?->format('d/m/Y H:i') ?? 'Sin fecha' }}</span>
-                                        <span class="text-truncate"><strong>Dirección:</strong> {{ $inc->address }}</span>
+                                        <span class="text-truncate"><strong>Dir.:</strong> {{ $inc->address }}</span>
                                         @if ($isAdmin)
                                             <span class="text-truncate"><strong>Técnico:</strong> {{ $inc->technician?->user?->name ?? 'Sin asignar' }}</span>
                                         @endif
                                     </div>
 
                                     <button type="button"
-                                        class="btn btn-yellow btn-sm fw-bold w-100 js-open-incident-detail"
+                                        class="btn btn-yellow btn-sm fw-bold flex-shrink-0 js-open-incident-detail"
                                         data-incident-id="{{ $inc->id }}">
                                         Ver Detalle
                                     </button>
-                                </article>
-                            @endforeach
+                                </div>
+                            </article>
                         </div>
-
-                        {{-- Controles de paginación (10 por página) --}}
-                        <div id="agendaIncidentsPagination"
-                            class="d-flex align-items-center justify-content-between gap-2 pt-3 mt-3 border-top border-secondary border-opacity-50">
-                            <span class="extra-small text-white-50" id="agendaPaginationInfo"></span>
-                            <div class="btn-group btn-group-sm" role="group" aria-label="Paginación de incidencias">
-                                <button type="button" class="btn btn-outline-yellow fw-bold" id="agendaPrevPage" title="Anterior">‹</button>
-                                <button type="button" class="btn btn-outline-yellow fw-bold" id="agendaNextPage" title="Siguiente">›</button>
-                            </div>
-                        </div>
-                    @endif
+                    @endforeach
                 </div>
-            </div>
-
-            {{-- COLUMNA DERECHA: CALENDARIO DINÁMICO --}}
-            <div class="col-lg-8">
-                <div class="perfil-panel perfil-panel-accent p-4">
-                    <div class="perfil-panel-header d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                        <h2 class="h5 fw-bold mb-0 text-yellow" id="tituloCalendario"></h2>
-
-                        <div class="btn-group btn-group-sm" role="group" aria-label="Navegar periodo">
-                            <button type="button" class="btn btn-outline-yellow fw-bold px-2" data-period-nav="-1" title="Periodo anterior">
-                                ‹
-                            </button>
-                            <button type="button" class="btn btn-yellow fw-bold px-3" data-period-nav="0">
-                                Hoy
-                            </button>
-                            <button type="button" class="btn btn-outline-yellow fw-bold px-2" data-period-nav="1" title="Periodo siguiente">
-                                ›
-                            </button>
-                        </div>
-                    </div>
-
-                    {{-- VISTA MENSUAL --}}
-                    <div id="contenedorMensual">
-                        <div class="row g-0 text-center fw-bold text-yellow border-bottom border-secondary mb-2 pb-2 extra-small text-uppercase">
-                            <div class="col">Lun</div>
-                            <div class="col">Mar</div>
-                            <div class="col">Mié</div>
-                            <div class="col">Jue</div>
-                            <div class="col">Vie</div>
-                            <div class="col">Sáb</div>
-                            <div class="col">Dom</div>
-                        </div>
-                        <div id="gridCalendarioMensual"></div>
-                    </div>
-
-                    {{-- VISTA SEMANAL --}}
-                    <div id="contenedorSemanal" class="d-none">
-                        <div id="gridCalendarioSemanal" class="d-flex flex-column gap-3"></div>
-                    </div>
-
-                    {{-- VISTA DIARIA --}}
-                    <div id="contenedorDiario" class="d-none">
-                        <div id="gridCalendarioDiario" class="d-flex flex-column gap-3"></div>
-                    </div>
-                </div>
-            </div>
-
+            @endif
         </div>
     </div>
 

@@ -13,12 +13,17 @@ document.addEventListener('DOMContentLoaded', () => {
         return acc;
     }, {});
 
+    // Ordenar las incidencias de cada día por hora ascendente (08:00 -> 09:00 -> 12:00)
+    Object.values(incidentsByDate).forEach((dayList) => {
+        dayList.sort((a, b) => (a.time_formatted || '').localeCompare(b.time_formatted || ''));
+    });
+
     const incidentsById = new Map(incidents.map((inc) => [String(inc.id), inc]));
 
     // =========================================================================
     // 1. PAGINACIÓN DE TARJETAS DE INCIDENCIAS (10 POR PÁGINA)
     // =========================================================================
-    const CARDS_PER_PAGE = 10;
+    const CARDS_PER_PAGE = 12;
     const incidentCards = Array.from(document.querySelectorAll('[data-incident-card]'));
     const paginationBar = document.getElementById('agendaIncidentsPagination');
     const paginationInfo = document.getElementById('agendaPaginationInfo');
@@ -112,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
             case 'En curso':
                 return 'badge-status-en-curso';
             case 'Cancelada':
-                return 'badge-status-cancelada';
+                return 'bg-secondary bg-opacity-50 border border-secondary text-light';
             default:
                 return 'badge-status-pendiente';
         }
@@ -247,9 +252,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const item = document.createElement('div');
             item.className = `evento-item js-open-incident-detail ${getCalendarItemClasses(inc)}`;
             item.dataset.incidentId = inc.id;
-            const prefix = inc.is_urgent ? '[URG] ' : '';
-            item.title = `${prefix}#${inc.reference} · ${inc.speciality} (${inc.status})`;
-            item.textContent = `${inc.time_formatted} #${inc.reference}`;
+            const hoverPrefix = inc.is_urgent ? '[URG] ' : '';
+            const badgeIcon = inc.is_urgent ? '\u{1F525} ' : '';
+            item.title = `${hoverPrefix}#${inc.reference} · ${inc.speciality} (${inc.status})`;
+            item.textContent = `${badgeIcon}${inc.time_formatted} #${inc.reference}`;
             cell.appendChild(item);
         });
 
@@ -293,7 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                     <span class="text-yellow small fw-semibold">${escapeHtml(inc.speciality)}</span>
                                     ${inc.is_urgent ? '<span class="badge badge-status badge-urgencia-urgente">Urgente</span>' : ''}
                                 </div>
-                                <span class="extra-small text-white-50 mt-1">${escapeHtml(inc.address)}</span>
+                                <span class="extra-small text-light mt-1">${escapeHtml(inc.address)}</span>
                             </div>
                             <div class="d-flex align-items-center gap-2">
                                 <span class="badge badge-status ${getStatusBadgeClass(inc.status)}">${escapeHtml(inc.status)}</span>
@@ -303,14 +309,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     `
                           )
                           .join('')
-                    : '<p class="text-white-50 extra-small mb-0 py-1">Sin servicios programados para este día.</p>';
+                    : '<p class="text-light opacity-75 extra-small mb-0 py-1">Sin servicios programados para este día.</p>';
+
+            const servicesBadgeClass =
+                dayIncidents.length > 0
+                    ? 'bg-success text-dark fw-bold'
+                    : 'bg-dark border border-secondary text-light opacity-75';
 
             dayCard.innerHTML = `
                 <div class="px-3 py-2 border-bottom border-secondary border-opacity-50 d-flex justify-content-between align-items-center">
                     <span class="fw-bold small ${isToday ? 'text-yellow' : 'text-light'}">
                         ${escapeHtml(formattedDayName)} ${isToday ? '<span class="badge badge-yellow ms-1">Hoy</span>' : ''}
                     </span>
-                    <span class="badge bg-dark border border-secondary text-white-50">${dayIncidents.length} ${dayIncidents.length === 1 ? 'servicio' : 'servicios'}</span>
+                    <span class="badge ${servicesBadgeClass}">${dayIncidents.length} ${dayIncidents.length === 1 ? 'servicio' : 'servicios'}</span>
                 </div>
                 <div class="p-2 d-flex flex-column gap-2">
                     ${itemsHtml}
@@ -356,7 +367,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p class="small text-light mb-2">${escapeHtml(inc.description)}</p>
 
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top border-secondary border-opacity-50">
-                    <div class="extra-small text-white-50">
+                    <div class="extra-small text-light">
                         <span><strong>Dirección:</strong> ${escapeHtml(inc.address)}</span>
                         ${inc.community ? `<span class="ms-2">· <strong>Comunidad:</strong> ${escapeHtml(inc.community)}</span>` : ''}
                     </div>
