@@ -12,11 +12,22 @@ use App\Models\User;
 final class IncidentPolicy
 {
     /**
-     * El cliente solo puede ver el detalle de sus propias incidencias.
+     * Pueden ver el detalle el usuario propietario de la incidencia, el técnico asignado
+     * y cualquier administrador.
      */
     public function view(User $user, Incident $incident): bool
     {
-        return $user->id === $incident->client_id;
+        if ($user->hasRole(UserRole::Admin)) {
+            return true;
+        }
+
+        if ($user->id === $incident->client_id) {
+            return true;
+        }
+
+        return $user->hasRole(UserRole::Technician)
+            && $incident->technician_id !== null
+            && $incident->technician_id === $user->technician?->id;
     }
 
     /**
