@@ -30,4 +30,9 @@ final class InvalidStatusTransitionException extends IncidentException
             . ' Solo se pueden asignar incidencias en estado Pendiente o Asignada.'
         );
     }
+
+    public static function forAdmin(IncidentStatus $from, IncidentStatus $to): self
+    {
+        return new self("El administrador no puede cambiar el estado directamente de «{$from->value}» a «{$to->value}».");
+    }
 }
