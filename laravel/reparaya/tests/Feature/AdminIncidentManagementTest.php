@@ -308,4 +308,79 @@ final class AdminIncidentManagementTest extends TestCase
 
         return $incident;
     }
+
+    public function test_admin_cannot_mark_pending_incident_directly_as_finished(): void
+    {
+        $technician = $this->createTechnician($this->speciality, 'Técnico Válido', true);
+        $incident = $this->createIncident([
+            'technician_id' => null,
+            'status' => IncidentStatus::Pending,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->withSession(['_token' => 'test-token'])
+            ->patch(route('admin.incidents.update', $incident), [
+                '_token' => 'test-token',
+                'technician_id' => $technician->id,
+                'status' => IncidentStatus::Finished->value,
+            ])
+            ->assertRedirect()
+            ->assertSessionHasErrors(['general']);
+
+        $this->assertDatabaseHas('incidents', [
+            'id' => $incident->id,
+            'technician_id' => null,
+            'status' => IncidentStatus::Pending->value,
+            'finished_at' => null,
+        ]);
+
+        $this->assertDatabaseMissing('commissions', [
+            'incident_id' => $incident->id,
+        ]);
+    }
+
+    public function test_admin_cannot_mark_incident_as_finished_with_incompatible_or_unavailable_technician(): void
+    {
+        $validTechnician = $this->createTechnician($this->speciality, 'Técnico Inicial', true);
+        $wrongSpecialityTech = $this->createTechnician($this->otherSpeciality, 'Técnico Otra Especialidad', true);
+        $unavailableTech = $this->createTechnician($this->speciality, 'Técnico No Disponible', false);
+
+        $incident = $this->createIncident([
+            'technician_id' => $validTechnician->id,
+            'status' => IncidentStatus::Assigned,
+        ]);
+
+        // Especialidad distinta al finalizar
+        $this->actingAs($this->admin)
+            ->withSession(['_token' => 'test-token'])
+            ->patch(route('admin.incidents.update', $incident), [
+                '_token' => 'test-token',
+                'technician_id' => $wrongSpecialityTech->id,
+                'status' => IncidentStatus::Finished->value,
+            ])
+            ->assertRedirect()
+            ->assertSessionHasErrors(['general']);
+
+        // Técnico no disponible al finalizar
+        $this->actingAs($this->admin)
+            ->withSession(['_token' => 'test-token'])
+            ->patch(route('admin.incidents.update', $incident), [
+                '_token' => 'test-token',
+                'technician_id' => $unavailableTech->id,
+                'status' => IncidentStatus::Finished->value,
+            ])
+            ->assertRedirect()
+            ->assertSessionHasErrors(['general']);
+
+        $this->assertDatabaseHas('incidents', [
+            'id' => $incident->id,
+            'technician_id' => $validTechnician->id,
+            'status' => IncidentStatus::Assigned->value,
+            'finished_at' => null,
+        ]);
+
+        $this->assertDatabaseMissing('commissions', [
+            'incident_id' => $incident->id,
+        ]);
+    }
 }
