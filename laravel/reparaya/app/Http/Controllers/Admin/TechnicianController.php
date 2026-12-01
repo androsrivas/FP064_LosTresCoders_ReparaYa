@@ -10,6 +10,7 @@ use App\Models\Speciality;
 use App\Models\Technician;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -54,9 +55,7 @@ final class TechnicianController extends Controller
             ]);
         });
 
-        return redirect()
-            ->route('admin.technicians.index')
-            ->with('success', 'Técnico creado correctamente.');
+        return $this->redirectAfterAction($request, 'Técnico creado correctamente.');
     }
 
     public function edit(Technician $technician): View
@@ -67,7 +66,7 @@ final class TechnicianController extends Controller
         return view('admin.technicians.edit', compact('technician', 'specialities'));
     }
 
- public function update(TechnicianRequest $request, Technician $technician): RedirectResponse
+    public function update(TechnicianRequest $request, Technician $technician): RedirectResponse
     {
         $data = $request->validated();
 
@@ -101,17 +100,17 @@ final class TechnicianController extends Controller
             ]);
         });
 
-        return redirect()
-            ->route('admin.technicians.index')
-            ->with('success', 'Técnico actualizado correctamente.');
+        return $this->redirectAfterAction($request, 'Técnico actualizado correctamente.');
     }
 
-    public function destroy(Technician $technician): RedirectResponse
+    public function destroy(Request $request, Technician $technician): RedirectResponse
     {
         if ($technician->incidents()->exists()) {
-            return redirect()
-                ->route('admin.technicians.index')
-                ->with('error', 'No se puede eliminar el técnico porque tiene incidencias asignadas.');
+            return $this->redirectAfterAction(
+                $request,
+                'No se puede eliminar el técnico porque tiene incidencias asignadas.',
+                isError: true
+            );
         }
 
         DB::transaction(function () use ($technician): void {
@@ -120,8 +119,23 @@ final class TechnicianController extends Controller
             $user?->delete();
         });
 
+        return $this->redirectAfterAction($request, 'Técnico eliminado correctamente.');
+    }
+
+    private function redirectAfterAction(Request $request, string $message, bool $isError = false): RedirectResponse
+    {
+        if ($request->boolean('_from_panel')) {
+            $redirect = redirect()
+                ->route('admin.home')
+                ->with('active_tab', 'tecnicos');
+
+            return $isError
+                ? $redirect->withErrors(['general' => $message])
+                : $redirect->with('success', $message);
+        }
+
         return redirect()
             ->route('admin.technicians.index')
-            ->with('success', 'Técnico eliminado correctamente.');
+            ->with($isError ? 'error' : 'success', $message);
     }
 }

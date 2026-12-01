@@ -12,6 +12,10 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Technician\AgendaController;
+use App\Http\Controllers\Admin\CommunityController as AdminCommunityController;
+use App\Http\Controllers\Admin\ManagementCompanyController;
+use App\Http\Controllers\Admin\PanelController;
+use App\Http\Controllers\Admin\ZoneController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -68,6 +72,23 @@ Route::middleware('auth')->group(function (): void {
 
     // Administración
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function (): void {
+        Route::get('/', PanelController::class)->name('home');
+
+        Route::resource('gestoras', ManagementCompanyController::class)
+            ->only(['store', 'update', 'destroy'])
+            ->names('companies')
+            ->parameters(['gestoras' => 'company']);
+
+        Route::resource('zonas', ZoneController::class)
+            ->only(['store', 'update', 'destroy'])
+            ->names('zones')
+            ->parameters(['zonas' => 'zone']);
+
+        Route::resource('comunidades', AdminCommunityController::class)
+            ->only(['store', 'update', 'destroy'])
+            ->names('communities')
+            ->parameters(['comunidades' => 'community']);
+
         Route::resource('especialidades', SpecialityController::class)
             ->names('specialities')
             ->parameters(['especialidades' => 'speciality'])
