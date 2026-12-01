@@ -195,7 +195,7 @@
         </div>
     </div>
 
-    <script id="agendaIncidentsData" type="application/json">@json($incidentsPayload)</script>
+    <script id="agendaIncidentsData" type="application/json" data-detail-base-url="{{ url('/incidencias') }}">@json($incidentsPayload)</script>
 
     @push('scripts')
         <script src="{{ asset('js/agenda.js') }}"></script>

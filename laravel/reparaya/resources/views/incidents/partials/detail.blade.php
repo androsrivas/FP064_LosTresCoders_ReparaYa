@@ -154,7 +154,7 @@
                                 <i class="bi bi-exclamation-triangle me-1"></i>
                                 No hay técnicos disponibles de la especialidad <strong>{{ $incident->speciality?->name }}</strong>.
                             </p>
-                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                            <button type="button" class="btn btn-outline-light btn-sm fw-semibold"
                                 data-bs-toggle="collapse" data-bs-target="#adminAssignTechnicianCollapse">
                                 Cerrar
                             </button>
@@ -181,7 +181,7 @@
                                 <button type="submit" class="btn btn-yellow btn-sm fw-bold flex-grow-1">
                                     Confirmar
                                 </button>
-                                <button type="button" class="btn btn-outline-secondary btn-sm"
+                                <button type="button" class="btn btn-outline-light btn-sm fw-semibold"
                                     data-bs-toggle="collapse" data-bs-target="#adminAssignTechnicianCollapse">
                                     Cancelar
                                 </button>

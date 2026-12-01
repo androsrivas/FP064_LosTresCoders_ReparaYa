@@ -16,7 +16,7 @@
             </div>
 
             <div class="modal-footer border-secondary">
-                <button type="button" class="btn btn-outline-secondary btn-sm px-4" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-outline-light btn-sm fw-semibold px-4" data-bs-dismiss="modal">Cerrar</button>
             </div>
         </div>
     </div>
