@@ -97,6 +97,7 @@ final class TechnicianAgendaAndStatusTest extends TestCase
         $this->assertEquals([$finished->id], $completedIncidents->pluck('id')->all());
 
         $this->assertSame([
+            'pending' => 0,
             'assigned' => 1,
             'in_progress' => 1,
             'today' => 1,

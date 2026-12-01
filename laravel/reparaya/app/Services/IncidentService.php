@@ -177,7 +177,7 @@ final class IncidentService
         });
     }
 
-   /**
+    /**
      * Modifica los datos de una incidencia desde Administración (solo si está Pendiente o Asignada).
      *
      * @param array<string, mixed> $data
@@ -224,8 +224,18 @@ final class IncidentService
                 $technicianId = null;
             } elseif ($targetStatus === IncidentStatus::Assigned) {
                 $this->resolveCompatibleTechnician((int) $technicianId, $specialityId);
-            } elseif ($targetStatus === IncidentStatus::Finished && $technicianId === null) {
-                throw IncompatibleTechnicianException::notFound();
+            } elseif ($targetStatus === IncidentStatus::Finished) {
+                // 1. No permitir saltar directamente de Pendiente a Finalizada
+                if ($lockedIncident->status === IncidentStatus::Pending) {
+                    throw InvalidStatusTransitionException::forAdmin($lockedIncident->status, $targetStatus);
+                }
+
+                // 2. Exigir técnico y validar que sea compatible y disponible
+                if ($technicianId === null) {
+                    throw IncompatibleTechnicianException::notFound();
+                }
+
+                $this->resolveCompatibleTechnician((int) $technicianId, $specialityId);
             }
 
             $previousStatus = $lockedIncident->status;
