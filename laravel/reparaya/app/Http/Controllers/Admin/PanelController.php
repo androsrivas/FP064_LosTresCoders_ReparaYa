@@ -16,38 +16,41 @@ use App\Models\Speciality;
 use App\Models\Technician;
 use App\Models\User;
 use App\Models\Zone;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 final class PanelController extends Controller
 {
+    private const ALLOWED_TABS = [
+        'incidencias',
+        'gestoras',
+        'liquidaciones',
+        'comunidades',
+        'zonas',
+        'tecnicos',
+        'especialidades',
+        'usuarios',
+    ];
+
     public function __invoke(Request $request): View
     {
-        $allowedTabs = [
-            'incidencias',
-            'gestoras',
-            'liquidaciones',
-            'comunidades',
-            'zonas',
-            'tecnicos',
-            'especialidades',
-            'usuarios',
-        ];
+        $activeTab = $this->resolveActiveTab($request);
 
-        $activeTab = in_array($request->query('tab'), $allowedTabs, true)
-            ? (string) $request->query('tab')
-            : 'incidencias';
-
+        /** @var EloquentCollection<int, Incident> $incidents */
         $incidents = Incident::with(['client', 'speciality', 'community.managementCompany', 'technician.user'])
             ->latest()
             ->get();
 
+        /** @var EloquentCollection<int, ManagementCompany> $companies */
         $companies = ManagementCompany::with('user')
             ->withCount(['communities', 'commissions'])
             ->orderBy('name')
             ->get();
 
+        /** @var EloquentCollection<int, Commission> $commissions */
         $commissions = Commission::with([
             'managementCompany',
             'incident.community',
@@ -56,17 +59,118 @@ final class PanelController extends Controller
             ->orderByDesc('finished_at')
             ->get();
 
-        // Misma agrupación mensual (referencia: finished_at) que en ProfileController::show()
-        $monthlySettlements = $commissions
-            ->filter(fn ($commission) => $commission->finished_at !== null)
-            ->groupBy(fn ($commission) => $commission->finished_at->format('Y-m'))
-            ->map(function ($items, string $yearMonth) {
+        /** @var EloquentCollection<int, Community> $communities */
+        $communities = Community::with(['managementCompany', 'zone'])
+            ->withCount('incidents')
+            ->orderBy('name')
+            ->get();
+
+        /** @var EloquentCollection<int, Zone> $zones */
+        $zones = Zone::withCount('communities')
+            ->orderBy('name')
+            ->get();
+
+        /** @var EloquentCollection<int, Technician> $technicians */
+        $technicians = Technician::with(['user', 'speciality'])
+            ->withCount('incidents')
+            ->orderBy('full_name')
+            ->get();
+
+        /** @var EloquentCollection<int, Speciality> $specialities */
+        $specialities = Speciality::withCount(['technicians', 'incidents'])
+            ->orderBy('name')
+            ->get();
+
+        /** @var EloquentCollection<int, User> $users */
+        $users = User::withTrashed()
+            ->orderByRaw('deleted_at IS NOT NULL')
+            ->orderBy('name')
+            ->get();
+
+        /** @var EloquentCollection<int, User> $clients */
+        $clients = User::with('managementCompany.communities')
+            ->whereIn('role', [UserRole::Customer, UserRole::PropertyManager])
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.panel', [
+            'activeTab'          => $activeTab,
+            'kpis'               => $this->buildKpis($incidents, $technicians, $companies, $communities, $commissions),
+            'incidents'          => $incidents,
+            'companies'          => $companies,
+            'commissions'        => $commissions,
+            'monthlySettlements' => $this->buildMonthlySettlements($commissions),
+            'communities'        => $communities,
+            'zones'              => $zones,
+            'technicians'        => $technicians,
+            'specialities'       => $specialities,
+            'users'              => $users,
+            'clients'            => $clients,
+        ]);
+    }
+
+    private function resolveActiveTab(Request $request): string
+    {
+        $tab = $request->query('tab');
+
+        return is_string($tab) && in_array($tab, self::ALLOWED_TABS, true)
+            ? $tab
+            : 'incidencias';
+    }
+
+    /**
+     * @param EloquentCollection<int, Incident> $incidents
+     * @param EloquentCollection<int, Technician> $technicians
+     * @param EloquentCollection<int, ManagementCompany> $companies
+     * @param EloquentCollection<int, Community> $communities
+     * @param EloquentCollection<int, Commission> $commissions
+     * @return array<string, int|float|string>
+     */
+    private function buildKpis(
+        EloquentCollection $incidents,
+        EloquentCollection $technicians,
+        EloquentCollection $companies,
+        EloquentCollection $communities,
+        EloquentCollection $commissions
+    ): array {
+        $openStatuses = [
+            IncidentStatus::Pending,
+            IncidentStatus::Assigned,
+            IncidentStatus::InProgress,
+        ];
+
+        $openIncidents = $incidents->whereIn('status', $openStatuses);
+
+        return [
+            'open_incidents'        => $openIncidents->count(),
+            'urgent_incidents'      => $openIncidents->where('urgency', Urgency::Urgent)->count(),
+            'available_technicians' => $technicians->where('is_available', true)->count(),
+            'companies_count'       => $companies->count(),
+            'communities_count'     => $communities->count(),
+            'total_commissions'     => $commissions->sum('amount'),
+        ];
+    }
+
+    /**
+     * Misma agrupación mensual (referencia: finished_at) que en ProfileController::show().
+     *
+     * @param EloquentCollection<int, Commission> $commissions
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function buildMonthlySettlements(EloquentCollection $commissions): Collection
+    {
+        return $commissions
+            ->filter(fn (Commission $commission): bool => $commission->finished_at !== null)
+            ->groupBy(fn (Commission $commission): string => $commission->finished_at->format('Y-m'))
+            ->map(function (Collection $items, string $yearMonth): array {
                 $date = Carbon::createFromFormat('Y-m', $yearMonth)->locale('es');
 
                 $byCompany = $items
                     ->groupBy('management_company_id')
-                    ->map(function ($companyItems) {
-                        $company = $companyItems->first()?->managementCompany;
+                    ->map(function (Collection $companyItems): array {
+                        /** @var Commission|null $first */
+                        $first = $companyItems->first();
+                        $company = $first?->managementCompany;
 
                         return [
                             'company_id'   => $company?->id,
@@ -89,63 +193,5 @@ final class PanelController extends Controller
                 ];
             })
             ->values();
-
-        $communities = Community::with(['managementCompany', 'zone'])
-            ->withCount('incidents')
-            ->orderBy('name')
-            ->get();
-
-        $zones = Zone::withCount('communities')
-            ->orderBy('name')
-            ->get();
-
-        $technicians = Technician::with(['user', 'speciality'])
-            ->withCount('incidents')
-            ->orderBy('full_name')
-            ->get();
-
-        $specialities = Speciality::withCount(['technicians', 'incidents'])
-            ->orderBy('name')
-            ->get();
-
-        $users = User::withTrashed()
-            ->orderByRaw('deleted_at IS NOT NULL')
-            ->orderBy('name')
-            ->get();
-
-        $clients = User::with('managementCompany.communities')
-            ->whereIn('role', [UserRole::Customer, UserRole::PropertyManager])
-            ->orderBy('name')
-            ->get();
-
-        $openStatuses = [
-            IncidentStatus::Pending,
-            IncidentStatus::Assigned,
-            IncidentStatus::InProgress,
-        ];
-
-        $kpis = [
-            'open_incidents'        => $incidents->whereIn('status', $openStatuses)->count(),
-            'urgent_incidents'      => $incidents->whereIn('status', $openStatuses)->where('urgency', Urgency::Urgent)->count(),
-            'available_technicians' => $technicians->where('is_available', true)->count(),
-            'companies_count'       => $companies->count(),
-            'communities_count'     => $communities->count(),
-            'total_commissions'     => $commissions->sum('amount'),
-        ];
-
-        return view('admin.panel', compact(
-            'activeTab',
-            'kpis',
-            'incidents',
-            'companies',
-            'commissions',
-            'monthlySettlements',
-            'communities',
-            'zones',
-            'technicians',
-            'specialities',
-            'users',
-            'clients'
-        ));
     }
 }
