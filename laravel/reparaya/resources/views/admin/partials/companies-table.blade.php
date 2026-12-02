@@ -24,7 +24,7 @@
                     <td><span class="badge badge-yellow">{{ $company->tax_id }}</span></td>
                     <td>
                         <div class="small text-white">{{ $company->contact_email }}</div>
-                        <div class="small text-white-50">{{ $company->contact_phone ?: 'Sin teléfono' }}</div>
+                        <div class="small text-white">{{ $company->contact_phone ?: 'Sin teléfono' }}</div>
                     </td>
                     <td class="text-center">
                         <span class="badge bg-secondary bg-opacity-50">{{ $company->communities_count }}</span>

@@ -23,18 +23,18 @@
                 @endphp
                 <tr data-filter-row @class(['opacity-50' => $isTrashed])>
                     <td class="fw-bold text-white">{{ $userItem->name }}</td>
-                    <td class="text-white-50 small">{{ $userItem->email }}</td>
-                    <td class="text-white-50 small">{{ $userItem->phone ?: 'Sin teléfono' }}</td>
+                    <td class="text-white small">{{ $userItem->email }}</td>
+                    <td class="text-white small">{{ $userItem->phone ?: 'Sin teléfono' }}</td>
                     <td>
-                        <span class="badge-status d-inline-block badge-urgencia-estandar">
+                        <span class="badge badge-status badge-status-asignada">
                             {{ $userItem->role->label() }}
                         </span>
                     </td>
                     <td class="text-center">
                         @if ($isTrashed)
-                            <span class="badge-status d-inline-block badge-status-cancelada">Baja</span>
+                            <span class="badge badge-status badge-status-cancelada">Baja</span>
                         @else
-                            <span class="badge-status d-inline-block badge-status-finalizada">Activo</span>
+                            <span class="badge badge-status badge-status-finalizada">Activo</span>
                         @endif
                     </td>
                     <td class="text-end">

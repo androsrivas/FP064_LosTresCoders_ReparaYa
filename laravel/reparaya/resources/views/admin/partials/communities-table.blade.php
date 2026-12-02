@@ -21,10 +21,10 @@
                 @endphp
                 <tr data-filter-row>
                     <td class="fw-bold text-white">{{ $community->name }}</td>
-                    <td class="text-white-50 small">{{ $community->address }}</td>
+                    <td class="text-white small">{{ $community->address }}</td>
                     <td>{{ $community->managementCompany?->name ?? 'Sin gestora' }}</td>
                     <td>
-                        <span class="badge-status d-inline-block badge-urgencia-estandar">
+                        <span class="badge badge-status badge-urgencia-estandar">
                             {{ $community->zone?->name ?? 'Sin zona' }}
                         </span>
                     </td>

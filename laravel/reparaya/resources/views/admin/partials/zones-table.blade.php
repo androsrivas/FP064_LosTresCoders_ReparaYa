@@ -7,7 +7,6 @@
         <thead>
             <tr>
                 <th>Zona</th>
-                <th>Descripción</th>
                 <th class="text-center">Comunidades</th>
                 <th class="text-end">Acciones</th>
             </tr>
@@ -19,7 +18,6 @@
                 @endphp
                 <tr data-filter-row>
                     <td class="fw-bold text-white">{{ $zone->name }}</td>
-                    <td class="text-white-50 small">{{ $zone->description ?: 'Sin descripción' }}</td>
                     <td class="text-center">
                         <span class="badge bg-secondary bg-opacity-50">{{ $zone->communities_count }}</span>
                     </td>

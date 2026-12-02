@@ -22,22 +22,22 @@
                 <tr data-filter-row>
                     <td class="fw-bold text-white">{{ $technician->full_name }}</td>
                     <td>
-                        <span class="badge-status d-inline-block badge-urgencia-estandar">
+                        <span class="badge badge-status badge-status-asignada">
                             {{ $technician->speciality?->name ?? 'Sin especialidad' }}
                         </span>
                     </td>
                     <td>
                         <div class="small text-white">{{ $technician->user?->email ?? 'Sin cuenta vinculada' }}</div>
-                        <div class="small text-white-50">{{ $technician->user?->phone ?: 'Sin teléfono' }}</div>
+                        <div class="small text-white">{{ $technician->user?->phone ?: 'Sin teléfono' }}</div>
                     </td>
                     <td class="text-center">
                         <span class="badge bg-secondary bg-opacity-50">{{ $technician->incidents_count }}</span>
                     </td>
                     <td class="text-center">
                         @if ($technician->is_available)
-                            <span class="badge-status d-inline-block badge-status-finalizada">Disponible</span>
+                            <span class="badge badge-status badge-status-finalizada">Disponible</span>
                         @else
-                            <span class="badge-status d-inline-block badge-status-cancelada">No disponible</span>
+                            <span class="badge badge-status badge-status-cancelada">No disponible</span>
                         @endif
                     </td>
                     <td class="text-end">

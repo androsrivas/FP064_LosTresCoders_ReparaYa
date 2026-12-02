@@ -55,7 +55,7 @@
                                             </div>
                                             <div class="border-top border-secondary pt-2 small">
                                                 @foreach ($month['by_company'] as $companySummary)
-                                                    <div class="d-flex justify-content-between text-white-50">
+                                                    <div class="d-flex justify-content-between text-light">
                                                         <span class="text-truncate me-2">{{ $companySummary['company_name'] }} ({{ $companySummary['count'] }})</span>
                                                         <span class="text-light fw-semibold">{{ number_format((float) $companySummary['total'], 2, ',', '.') }} €</span>
                                                     </div>
