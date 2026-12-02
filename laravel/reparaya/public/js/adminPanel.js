@@ -304,10 +304,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const actionInput = document.getElementById(actionInputId);
         const titleEl = document.getElementById(titleId);
 
-        if (form) form.action = actionUrl;
+        if (form) {
+            form.action = actionUrl;
+            form.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
+        }
         if (methodInput) methodInput.value = method;
         if (actionInput) actionInput.value = actionUrl;
-        if (titleEl) titleEl.textContent = titleText;
+        if (titleEl) titleEl.innerHTML = titleText;
     }
 
     // --- 6.1 Empresa Gestora ---
@@ -317,7 +320,7 @@ document.addEventListener('DOMContentLoaded', () => {
             methodInputId: 'companyFormMethod',
             actionInputId: 'companyFormAction',
             titleId: 'companyModalTitle',
-            titleText: 'Nueva empresa gestora',
+            titleText: 'Nueva <span class="text-yellow">Empresa gestora</span>',
             actionUrl: routes.companiesStore,
             method: 'POST',
         });
@@ -327,6 +330,11 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('company_contact_email').value = '';
         document.getElementById('company_contact_phone').value = '';
         document.getElementById('company_commission_rate').value = '10.00';
+        document.getElementById('company_password').value = '';
+        document.getElementById('company_password').required = true;
+        document.getElementById('company_password_confirmation').value = '';
+        document.getElementById('company_password_confirmation').required = true;
+        document.getElementById('companyPasswordLabel').textContent = 'Contraseña';
 
         getModalInstance('companyModal')?.show();
     });
@@ -340,7 +348,7 @@ document.addEventListener('DOMContentLoaded', () => {
             methodInputId: 'companyFormMethod',
             actionInputId: 'companyFormAction',
             titleId: 'companyModalTitle',
-            titleText: 'Editar empresa gestora',
+            titleText: 'Editar <span class="text-yellow">Empresa gestora</span>',
             actionUrl: btn.dataset.action,
             method: 'PUT',
         });
@@ -350,6 +358,11 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('company_contact_email').value = btn.dataset.contactEmail || '';
         document.getElementById('company_contact_phone').value = btn.dataset.contactPhone || '';
         document.getElementById('company_commission_rate').value = btn.dataset.commissionRate || '0';
+        document.getElementById('company_password').value = '';
+        document.getElementById('company_password').required = false;
+        document.getElementById('company_password_confirmation').value = '';
+        document.getElementById('company_password_confirmation').required = false;
+        document.getElementById('companyPasswordLabel').textContent = 'Nueva contraseña (opcional)';
 
         getModalInstance('companyModal')?.show();
     });
@@ -361,7 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
             methodInputId: 'communityFormMethod',
             actionInputId: 'communityFormAction',
             titleId: 'communityModalTitle',
-            titleText: 'Nueva comunidad',
+            titleText: 'Nueva <span class="text-yellow">Comunidad</span>',
             actionUrl: routes.communitiesStore,
             method: 'POST',
         });
@@ -383,7 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
             methodInputId: 'communityFormMethod',
             actionInputId: 'communityFormAction',
             titleId: 'communityModalTitle',
-            titleText: 'Editar comunidad',
+            titleText: 'Editar <span class="text-yellow">Comunidad</span>',
             actionUrl: btn.dataset.action,
             method: 'PUT',
         });
@@ -403,13 +416,12 @@ document.addEventListener('DOMContentLoaded', () => {
             methodInputId: 'zoneFormMethod',
             actionInputId: 'zoneFormAction',
             titleId: 'zoneModalTitle',
-            titleText: 'Nueva zona',
+            titleText: 'Nueva <span class="text-yellow">Zona</span>',
             actionUrl: routes.zonesStore,
             method: 'POST',
         });
 
         document.getElementById('zone_name').value = '';
-        document.getElementById('zone_description').value = '';
 
         getModalInstance('zoneModal')?.show();
     });
@@ -423,13 +435,12 @@ document.addEventListener('DOMContentLoaded', () => {
             methodInputId: 'zoneFormMethod',
             actionInputId: 'zoneFormAction',
             titleId: 'zoneModalTitle',
-            titleText: 'Editar zona',
+            titleText: 'Editar <span class="text-yellow">Zona</span>',
             actionUrl: btn.dataset.action,
             method: 'PUT',
         });
 
         document.getElementById('zone_name').value = btn.dataset.name || '';
-        document.getElementById('zone_description').value = btn.dataset.description || '';
 
         getModalInstance('zoneModal')?.show();
     });
@@ -441,7 +452,7 @@ document.addEventListener('DOMContentLoaded', () => {
             methodInputId: 'technicianFormMethod',
             actionInputId: 'technicianFormAction',
             titleId: 'technicianModalTitle',
-            titleText: 'Nuevo técnico',
+            titleText: 'Nuevo <span class="text-yellow">Técnico</span>',
             actionUrl: routes.techniciansStore,
             method: 'POST',
         });
@@ -469,7 +480,7 @@ document.addEventListener('DOMContentLoaded', () => {
             methodInputId: 'technicianFormMethod',
             actionInputId: 'technicianFormAction',
             titleId: 'technicianModalTitle',
-            titleText: 'Editar técnico',
+            titleText: 'Editar <span class="text-yellow">Técnico</span>',
             actionUrl: btn.dataset.action,
             method: 'PUT',
         });
@@ -495,13 +506,16 @@ document.addEventListener('DOMContentLoaded', () => {
             methodInputId: 'specialityFormMethod',
             actionInputId: 'specialityFormAction',
             titleId: 'specialityModalTitle',
-            titleText: 'Nueva especialidad',
+            titleText: 'Nueva <span class="text-yellow">Especialidad</span>',
             actionUrl: routes.specialitiesStore,
             method: 'POST',
         });
 
         document.getElementById('spec_name').value = '';
         document.getElementById('spec_base_price').value = '';
+        document.getElementById('spec_base_salary').value = '';
+        document.getElementById('spec_description').value = '';
+        document.getElementById('spec_responsibilities').value = '';
 
         getModalInstance('specialityModal')?.show();
     });
@@ -515,13 +529,16 @@ document.addEventListener('DOMContentLoaded', () => {
             methodInputId: 'specialityFormMethod',
             actionInputId: 'specialityFormAction',
             titleId: 'specialityModalTitle',
-            titleText: 'Editar especialidad',
+            titleText: 'Editar <span class="text-yellow">Especialidad</span>',
             actionUrl: btn.dataset.action,
             method: 'PUT',
         });
 
         document.getElementById('spec_name').value = btn.dataset.name || '';
         document.getElementById('spec_base_price').value = btn.dataset.basePrice || '';
+        document.getElementById('spec_base_salary').value = btn.dataset.baseSalary || '';
+        document.getElementById('spec_description').value = btn.dataset.description || '';
+        document.getElementById('spec_responsibilities').value = btn.dataset.responsibilities || '';
 
         getModalInstance('specialityModal')?.show();
     });
@@ -533,7 +550,7 @@ document.addEventListener('DOMContentLoaded', () => {
             methodInputId: 'adminUserFormMethod',
             actionInputId: 'adminUserFormAction',
             titleId: 'adminUserModalTitle',
-            titleText: 'Nuevo administrador',
+            titleText: 'Nuevo <span class="text-yellow">Administrador</span>',
             actionUrl: routes.usersStore,
             method: 'POST',
         });
@@ -559,7 +576,7 @@ document.addEventListener('DOMContentLoaded', () => {
             methodInputId: 'adminUserFormMethod',
             actionInputId: 'adminUserFormAction',
             titleId: 'adminUserModalTitle',
-            titleText: 'Editar administrador',
+            titleText: 'Editar <span class="text-yellow">Administrador</span>',
             actionUrl: btn.dataset.action,
             method: 'PUT',
         });

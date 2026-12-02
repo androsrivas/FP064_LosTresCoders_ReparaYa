@@ -7,6 +7,9 @@
         <thead>
             <tr>
                 <th>Especialidad</th>
+                <th>Descripción</th>
+                <th>Responsabilidades</th>
+                <th class="text-end">Salario base</th>
                 <th class="text-end">Precio base</th>
                 <th class="text-center">Técnicos</th>
                 <th class="text-center">Incidencias</th>
@@ -20,6 +23,15 @@
                 @endphp
                 <tr data-filter-row>
                     <td class="fw-bold text-white">{{ $speciality->name }}</td>
+                    <td class="text-light small" style="max-width: 240px;">
+                        {{ \Illuminate\Support\Str::limit($speciality->description, 70) ?: '—' }}
+                    </td>
+                    <td class="text-light small" style="max-width: 240px;">
+                        {{ \Illuminate\Support\Str::limit($speciality->responsibilities, 70) ?: '—' }}
+                    </td>
+                    <td class="text-end fw-semibold text-light">
+                        {{ number_format((float) $speciality->base_salary, 2, ',', '.') }} €
+                    </td>
                     <td class="text-end fw-bold text-yellow">
                         {{ number_format((float) $speciality->base_price, 2, ',', '.') }} €
                     </td>
@@ -35,7 +47,10 @@
                             data-edit-speciality
                             data-action="{{ route('admin.specialities.update', $speciality) }}"
                             data-name="{{ $speciality->name }}"
-                            data-base-price="{{ $speciality->base_price }}">
+                            data-base-salary="{{ $speciality->base_salary }}"
+                            data-base-price="{{ $speciality->base_price }}"
+                            data-description="{{ $speciality->description }}"
+                            data-responsibilities="{{ $speciality->responsibilities }}">
                             Editar
                         </button>
 
@@ -53,7 +68,7 @@
                 </tr>
             @empty
                 <tr data-empty-row>
-                    <td colspan="5" class="text-center py-4 text-muted">No hay especialidades registradas.</td>
+                    <td colspan="8" class="text-center py-4 text-light">No hay especialidades registradas.</td>
                 </tr>
             @endforelse
         </tbody>
