@@ -18,8 +18,9 @@
             @forelse ($technicians as $technician)
                 @php
                     /** @var \App\Models\Technician $technician */
+                    $isTrashed = $technician->trashed();
                 @endphp
-                <tr data-filter-row>
+                <tr data-filter-row @class(['opacity-50' => $isTrashed])>
                     <td class="fw-bold text-white">{{ $technician->full_name }}</td>
                     <td>
                         <span class="badge badge-status badge-status-asignada">
@@ -34,35 +35,44 @@
                         <span class="badge bg-secondary bg-opacity-50">{{ $technician->incidents_count }}</span>
                     </td>
                     <td class="text-center">
-                        @if ($technician->is_available)
+                        @if ($isTrashed)
+                            <span class="badge badge-status badge-status-cancelada">Baja</span>
+                        @elseif ($technician->is_available)
                             <span class="badge badge-status badge-status-finalizada">Disponible</span>
                         @else
                             <span class="badge badge-status badge-status-cancelada">No disponible</span>
                         @endif
                     </td>
                     <td class="text-end">
-                        <button type="button"
-                            class="btn btn-sm btn-outline-yellow me-1"
-                            data-edit-technician
-                            data-action="{{ route('admin.technicians.update', $technician) }}"
-                            data-full-name="{{ $technician->full_name }}"
-                            data-email="{{ $technician->user?->email }}"
-                            data-phone="{{ $technician->user?->phone }}"
-                            data-speciality-id="{{ $technician->speciality_id }}"
-                            data-is-available="{{ $technician->is_available ? '1' : '0' }}">
-                            Editar
-                        </button>
-
-                        <form method="POST" action="{{ route('admin.technicians.destroy', $technician) }}"
-                            class="d-inline"
-                            onsubmit="return confirm('¿Seguro que deseas eliminar este técnico?');">
-                            @csrf
-                            @method('DELETE')
-                            <input type="hidden" name="_from_panel" value="1">
-                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                Eliminar
+                        @if ($isTrashed)
+                            <form method="POST" action="{{ route('admin.technicians.restore', $technician) }}" class="d-inline">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="_from_panel" value="1">
+                                <button type="submit" class="btn btn-sm btn-outline-success">
+                                    Restaurar
+                                </button>
+                            </form>
+                        @else
+                            <button type="button" class="btn btn-sm btn-outline-yellow me-1" data-edit-technician
+                                data-action="{{ route('admin.technicians.update', $technician) }}"
+                                data-full-name="{{ $technician->full_name }}" data-email="{{ $technician->user?->email }}"
+                                data-phone="{{ $technician->user?->phone }}"
+                                data-speciality-id="{{ $technician->speciality_id }}"
+                                data-is-available="{{ $technician->is_available ? '1' : '0' }}">
+                                Editar
                             </button>
-                        </form>
+
+                            <form method="POST" action="{{ route('admin.technicians.destroy', $technician) }}" class="d-inline"
+                                onsubmit="return confirm('¿Seguro que deseas eliminar este técnico?');">
+                                @csrf
+                                @method('DELETE')
+                                <input type="hidden" name="_from_panel" value="1">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    Eliminar
+                                </button>
+                            </form>
+                        @endif
                     </td>
                 </tr>
             @empty
@@ -73,4 +83,5 @@
         </tbody>
     </table>
 </div>
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3" data-pagination-controls="tecnicos"></div>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3" data-pagination-controls="tecnicos">
+</div>

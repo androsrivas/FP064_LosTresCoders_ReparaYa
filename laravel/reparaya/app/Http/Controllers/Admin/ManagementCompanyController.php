@@ -97,4 +97,17 @@ final class ManagementCompanyController extends Controller
             ->with('active_tab', 'gestoras')
             ->with('success', 'Empresa gestora eliminada correctamente.');
     }
+
+    public function restore(ManagementCompany $company): RedirectResponse
+    {
+        DB::transaction(function () use ($company): void {
+            $company->restore();
+            $company->user()->withTrashed()->first()?->restore();
+        });
+
+        return redirect()
+            ->route('admin.home')
+            ->with('active_tab', 'gestoras')
+            ->with('success', "Empresa gestora {$company->name} restaurada correctamente.");
+    }
 }

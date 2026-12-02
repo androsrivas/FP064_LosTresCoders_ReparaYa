@@ -18,9 +18,15 @@
             @forelse ($companies as $company)
                 @php
                     /** @var \App\Models\ManagementCompany $company */
+                    $isTrashed = $company->trashed();
                 @endphp
-                <tr data-filter-row>
-                    <td class="fw-bold text-white">{{ $company->name }}</td>
+                <tr data-filter-row @class(['opacity-50' => $isTrashed])>
+                    <td class="fw-bold text-white">
+                        {{ $company->name }}
+                        @if ($isTrashed)
+                            <span class="badge badge-status badge-status-cancelada ms-2">Baja</span>
+                        @endif
+                    </td>
                     <td><span class="badge badge-yellow">{{ $company->tax_id }}</span></td>
                     <td>
                         <div class="small text-white">{{ $company->contact_email }}</div>
@@ -33,27 +39,32 @@
                         {{ number_format((float) $company->commission_rate, 2, ',', '.') }} %
                     </td>
                     <td class="text-end">
-                        <button type="button"
-                            class="btn btn-sm btn-outline-yellow me-1"
-                            data-edit-company
-                            data-action="{{ route('admin.companies.update', $company) }}"
-                            data-name="{{ $company->name }}"
-                            data-tax-id="{{ $company->tax_id }}"
-                            data-contact-email="{{ $company->contact_email }}"
-                            data-contact-phone="{{ $company->contact_phone }}"
-                            data-commission-rate="{{ $company->commission_rate }}">
-                            Editar
-                        </button>
-
-                        <form method="POST" action="{{ route('admin.companies.destroy', $company) }}"
-                            class="d-inline"
-                            onsubmit="return confirm('¿Seguro que deseas eliminar esta empresa gestora?');">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                Eliminar
+                        @if ($isTrashed)
+                            <form method="POST" action="{{ route('admin.companies.restore', $company) }}" class="d-inline">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="btn btn-sm btn-outline-success">
+                                    Restaurar
+                                </button>
+                            </form>
+                        @else
+                            <button type="button" class="btn btn-sm btn-outline-yellow me-1" data-edit-company
+                                data-action="{{ route('admin.companies.update', $company) }}" data-name="{{ $company->name }}"
+                                data-tax-id="{{ $company->tax_id }}" data-contact-email="{{ $company->contact_email }}"
+                                data-contact-phone="{{ $company->contact_phone }}"
+                                data-commission-rate="{{ $company->commission_rate }}">
+                                Editar
                             </button>
-                        </form>
+
+                            <form method="POST" action="{{ route('admin.companies.destroy', $company) }}" class="d-inline"
+                                onsubmit="return confirm('¿Seguro que deseas eliminar esta empresa gestora?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    Eliminar
+                                </button>
+                            </form>
+                        @endif
                     </td>
                 </tr>
             @empty
@@ -64,4 +75,5 @@
         </tbody>
     </table>
 </div>
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3" data-pagination-controls="gestoras"></div>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3" data-pagination-controls="gestoras">
+</div>

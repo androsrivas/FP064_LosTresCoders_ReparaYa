@@ -108,18 +108,29 @@ final class TechnicianController extends Controller
         if ($technician->incidents()->exists()) {
             return $this->redirectAfterAction(
                 $request,
-                'No se puede eliminar el técnico porque tiene incidencias asignadas.',
+                'No se puede dar de baja el técnico porque tiene incidencias asignadas.',
                 isError: true
             );
         }
 
         DB::transaction(function () use ($technician): void {
             $user = $technician->user;
+            $technician->update(['is_available' => false]);
             $technician->delete();
             $user?->delete();
         });
 
-        return $this->redirectAfterAction($request, 'Técnico eliminado correctamente.');
+        return $this->redirectAfterAction($request, "Técnico {$technician->full_name} dado de baja correctamente.");
+    }
+
+    public function restore(Request $request, Technician $technician): RedirectResponse
+    {
+        DB::transaction(function () use ($technician): void {
+            $technician->restore();
+            $technician->user()->withTrashed()->first()?->restore();
+        });
+
+        return $this->redirectAfterAction($request, "Técnico {$technician->full_name} restaurado correctamente.");
     }
 
     private function redirectAfterAction(Request $request, string $message, bool $isError = false): RedirectResponse

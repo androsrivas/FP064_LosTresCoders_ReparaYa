@@ -39,7 +39,7 @@
             <p class="text-white-50 mb-0">Gestión centralizada de incidencias, gestoras, comisiones, estructura y usuarios.</p>
         </div>
     </div>
-    
+
     {{-- Tarjetas KPI --}}
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-4 col-xl-2">
@@ -191,7 +191,7 @@
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content bg-dark text-white border-secondary">
             <div class="modal-header border-secondary">
-                <h2 class="modal-title h5 fw-bold" id="newIncidentModalLabel">Registrar nueva incidencia</h2>
+                <h2 class="modal-title h5 fw-bold" id="newIncidentModalLabel">Registrar <span class="text-yellow">Nueva incidencia</span></h2>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
@@ -217,7 +217,7 @@
                 <input type="hidden" name="_form_action" id="companyFormAction" value="{{ old('_form_action', route('admin.companies.store')) }}">
 
                 <div class="modal-header border-secondary">
-                    <h2 class="modal-title h5 fw-bold" id="companyModalTitle">Nueva empresa gestora</h2>
+                    <h2 class="modal-title h5 fw-bold" id="companyModalTitle">Nueva <span class="text-yellow">Empresa gestora</span></h2>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
@@ -268,7 +268,7 @@
                 <input type="hidden" name="_form_action" id="communityFormAction" value="{{ old('_form_action', route('admin.communities.store')) }}">
 
                 <div class="modal-header border-secondary">
-                    <h2 class="modal-title h5 fw-bold" id="communityModalTitle">Nueva comunidad</h2>
+                    <h2 class="modal-title h5 fw-bold" id="communityModalTitle">Nueva <span class="text-yellow">Comunidad</span></h2>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
@@ -330,7 +330,7 @@
                 <input type="hidden" name="_form_action" id="zoneFormAction" value="{{ old('_form_action', route('admin.zones.store')) }}">
 
                 <div class="modal-header border-secondary">
-                    <h2 class="modal-title h5 fw-bold" id="zoneModalTitle">Nueva zona</h2>
+                    <h2 class="modal-title h5 fw-bold" id="zoneModalTitle">Nueva <span class="text-yellow">Zona</span></h2>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
@@ -366,7 +366,7 @@
                 <input type="hidden" name="_form_action" id="technicianFormAction" value="{{ old('_form_action', route('admin.technicians.store')) }}">
 
                 <div class="modal-header border-secondary">
-                    <h2 class="modal-title h5 fw-bold" id="technicianModalTitle">Nuevo técnico</h2>
+                    <h2 class="modal-title h5 fw-bold" id="technicianModalTitle">Nuevo <span class="text-yellow">Técnico</span></h2>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
@@ -433,7 +433,7 @@
                 <input type="hidden" name="_form_action" id="specialityFormAction" value="{{ old('_form_action', route('admin.specialities.store')) }}">
 
                 <div class="modal-header border-secondary">
-                    <h2 class="modal-title h5 fw-bold" id="specialityModalTitle">Nueva especialidad</h2>
+                    <h2 class="modal-title h5 fw-bold" id="specialityModalTitle">Nueva <span class="text-yellow">Especialidad</span></h2>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
@@ -470,7 +470,7 @@
                 <input type="hidden" name="_form_action" id="adminUserFormAction" value="{{ old('_form_action', route('admin.users.store')) }}">
 
                 <div class="modal-header border-secondary">
-                    <h2 class="modal-title h5 fw-bold" id="adminUserModalTitle">Nuevo administrador</h2>
+                    <h2 class="modal-title h5 fw-bold" id="adminUserModalTitle">Nuevo <span class="text-yellow">Administrador</span></h2>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">

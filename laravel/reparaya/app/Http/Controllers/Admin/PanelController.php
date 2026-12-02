@@ -45,8 +45,10 @@ final class PanelController extends Controller
             ->get();
 
         /** @var EloquentCollection<int, ManagementCompany> $companies */
-        $companies = ManagementCompany::with('user')
+        $companies = ManagementCompany::withTrashed()
+            ->with(['user' => fn ($q) => $q->withTrashed()])
             ->withCount(['communities', 'commissions'])
+            ->orderByRaw('deleted_at IS NOT NULL')
             ->orderBy('name')
             ->get();
 
@@ -71,8 +73,13 @@ final class PanelController extends Controller
             ->get();
 
         /** @var EloquentCollection<int, Technician> $technicians */
-        $technicians = Technician::with(['user', 'speciality'])
+        $technicians = Technician::withTrashed()
+            ->with([
+                'user' => fn ($q) => $q->withTrashed(),
+                'speciality',
+            ])
             ->withCount('incidents')
+            ->orderByRaw('deleted_at IS NOT NULL')
             ->orderBy('full_name')
             ->get();
 
@@ -144,8 +151,8 @@ final class PanelController extends Controller
         return [
             'open_incidents'        => $openIncidents->count(),
             'urgent_incidents'      => $openIncidents->where('urgency', Urgency::Urgent)->count(),
-            'available_technicians' => $technicians->where('is_available', true)->count(),
-            'companies_count'       => $companies->count(),
+            'available_technicians' => $technicians ->whereNull('deleted_at')->where('is_available', true)->count(),
+            'companies_count'       => $companies->whereNull('deleted_at')->count(),
             'communities_count'     => $communities->count(),
             'total_commissions'     => $commissions->sum('amount'),
         ];

@@ -78,6 +78,10 @@ Route::middleware('auth')->group(function (): void {
             ->only(['store', 'update', 'destroy'])
             ->names('companies')
             ->parameters(['gestoras' => 'company']);
+        
+        Route::patch('/gestoras/{company}/restaurar', [ManagementCompanyController::class, 'restore'])
+            ->withTrashed()
+            ->name('companies.restore');
 
         Route::resource('zonas', ZoneController::class)
             ->only(['store', 'update', 'destroy'])
@@ -98,6 +102,10 @@ Route::middleware('auth')->group(function (): void {
             ->names('technicians')
             ->parameters(['tecnicos' => 'technician'])
             ->except(['show']);
+
+        Route::patch('/tecnicos/{technician}/restaurar', [TechnicianController::class, 'restore'])
+            ->withTrashed()
+            ->name('technicians.restore');
 
         Route::resource('usuarios', UserController::class)
             ->except(['show'])
