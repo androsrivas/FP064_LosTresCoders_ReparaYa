@@ -39,34 +39,7 @@
             <p class="text-white-50 mb-0">Gestión centralizada de incidencias, gestoras, comisiones, estructura y usuarios.</p>
         </div>
     </div>
-
-    {{-- Alertas de sesión --}}
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-        </div>
-    @endif
-
-    @if (session('error'))
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <strong>Revisa los datos del formulario:</strong>
-            <ul class="mb-0 mt-1">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-        </div>
-    @endif
-
+    
     {{-- Tarjetas KPI --}}
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-4 col-xl-2">
@@ -211,16 +184,6 @@
 {{-- MODALES                                                               --}}
 {{-- ===================================================================== --}}
 
-{{-- 1. Modal Detalle / Asignación de Incidencia --}}
-<div class="modal fade" id="incidentDetailModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content bg-dark text-white border-secondary" id="incidentDetailModalContent">
-            <div class="modal-body text-center py-5 text-white-50">
-                Cargando detalles de la incidencia...
-            </div>
-        </div>
-    </div>
-</div>
 
 {{-- 2. Modal Nueva Incidencia (como admin en nombre de cliente/gestora) --}}
 <div class="modal fade" id="newIncidentModal" tabindex="-1" aria-labelledby="newIncidentModalLabel" aria-hidden="true"

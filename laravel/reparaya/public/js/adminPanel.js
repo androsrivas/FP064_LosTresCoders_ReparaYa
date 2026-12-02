@@ -248,8 +248,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // 5. SELECTOR DINÁMICO DE COMUNIDADES EN NUEVA INCIDENCIA (ADMIN)
     // =========================================================================
     const clientSelect = document.getElementById('client_id');
-    const communityWrapper = document.getElementById('communityFieldWrapper');
-    const communitySelect = document.getElementById('community_id');
+    const communityWrapper = document.getElementById('adminCommunityWrapper');
+    const communitySelect = document.getElementById('admin_community_id');
 
     function syncClientCommunities() {
         if (!clientSelect || !communityWrapper || !communitySelect) return;
@@ -259,6 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const isPropertyManager = role === 'property_manager';
 
         communityWrapper.classList.toggle('d-none', !isPropertyManager);
+        communitySelect.disabled = !isPropertyManager;
         communitySelect.required = isPropertyManager;
 
         const previousValue = communitySelect.dataset.selectedValue || communitySelect.value;

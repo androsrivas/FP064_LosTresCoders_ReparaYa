@@ -45,7 +45,7 @@
 
         <div class="mb-3 d-none" id="adminCommunityWrapper">
             <label for="admin_community_id" class="form-label">Comunidad (obligatorio para gestora)</label>
-            <select name="community_id" id="admin_community_id" disabled @class(['form-select', 'is-invalid' => $errors->has('community_id')])>
+            <select name="community_id" id="admin_community_id" disabled data-selected-value="{{ old('community_id') }}" @class(['form-select', 'is-invalid' => $errors->has('community_id')])>
                 <option value="">-- Selecciona una comunidad --</option>
             </select>
             @error('community_id')

@@ -32,11 +32,11 @@
                     $isUrgent = $incident->urgency === \App\Enums\Urgency::Urgent;
                 @endphp
                 <tr data-filter-row>
-                    <td class="fw-bold text-white">{{ $incident->reference }}</td>
+                    <td class="fw text-light">{{ $incident->reference }}</td>
                     <td>
                         <div class="fw-semibold text-white">{{ $incident->client?->name ?? 'Cliente eliminado' }}</div>
                         @if ($incident->community)
-                            <div class="small text-white-50">
+                            <div class="small text-light">
                                 Com. {{ $incident->community->name }}
                                 @if ($incident->community->managementCompany)
                                     ({{ $incident->community->managementCompany->name }})
@@ -47,19 +47,19 @@
                     <td>{{ $incident->speciality?->name ?? 'General' }}</td>
                     <td>{{ $incident->service_date?->format('d/m/Y H:i') ?? '—' }}</td>
                     <td>
-                        <span class="badge-status d-inline-block {{ $isUrgent ? 'badge-urgencia-urgente' : 'badge-urgencia-estandar' }}">
+                        <span class="badge badge-status {{ $isUrgent ? 'badge-urgencia-urgente' : 'badge-urgencia-estandar' }}">
                             {{ $urgencyValue }}
                         </span>
                     </td>
                     <td>
-                        <span class="badge-status d-inline-block {{ $statusBadgeClasses[$statusValue] ?? 'badge-status-pendiente' }}">
+                        <span class="badge badge-status {{ $statusBadgeClasses[$statusValue] ?? 'badge-status-pendiente' }}">
                             {{ $statusValue }}
                         </span>
                     </td>
                     <td>{{ $incident->technician?->full_name ?? 'Sin asignar' }}</td>
                     <td class="text-end">
                         <button type="button"
-                            class="btn btn-yellow btn-sm fw-bold px-3"
+                            class="btn btn-outline-yellow btn-sm"
                             data-detail-url="{{ route('incidents.show', $incident) }}">
                             Ver
                         </button>
