@@ -256,7 +256,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const selectedOption = clientSelect.options[clientSelect.selectedIndex];
         const role = selectedOption?.dataset.role || '';
-        const isPropertyManager = role === 'property_manager';
+        const isPropertyManager = role === 'gestora';
 
         communityWrapper.classList.toggle('d-none', !isPropertyManager);
         communitySelect.disabled = !isPropertyManager;

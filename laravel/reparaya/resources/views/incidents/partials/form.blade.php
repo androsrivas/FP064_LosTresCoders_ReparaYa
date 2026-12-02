@@ -34,7 +34,7 @@
                         data-role="{{ $clientOption->role->value }}"
                         data-communities='@json($clientCommunities)'
                         @selected((string) old('client_id') === (string) $clientOption->id)>
-                        {{ $clientOption->name }} ({{ $clientOption->role->label() }} · {{ $clientOption->email }})
+                        {{ $clientOption->name }} ({{ $clientOption->role->label() }})
                     </option>
                 @endforeach
             </select>
