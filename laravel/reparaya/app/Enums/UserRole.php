@@ -43,7 +43,7 @@ enum UserRole: string
             self::Admin => [
                 ['Mis Gestiones', 'profile.show'],
                 ['Agenda', 'technician.home'],   
-                ['Panel', 'admin.home'],
+                ['Panel Administrativo', 'admin.home'],
             ],
             self::Technician => [
                 ['Mis Gestiones', 'profile.show'],

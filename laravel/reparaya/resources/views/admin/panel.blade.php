@@ -35,13 +35,9 @@
     {{-- Cabecera --}}
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <div>
-            <h1 class="h3 fw-bold text-white mb-1">Panel de Administración</h1>
+            <h1 class="h3 fw-bold text-white mb-1">Panel de <span class="text-yellow">Administración</span></h1>
             <p class="text-white-50 mb-0">Gestión centralizada de incidencias, gestoras, comisiones, estructura y usuarios.</p>
         </div>
-
-        <button type="button" class="btn btn-yellow fw-bold px-3" data-bs-toggle="modal" data-bs-target="#newIncidentModal">
-            + Nueva incidencia
-        </button>
     </div>
 
     {{-- Alertas de sesión --}}
@@ -75,37 +71,37 @@
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-4 col-xl-2">
             <div class="p-3 rounded border border-secondary bg-dark bg-opacity-75 h-100">
-                <div class="small text-white-50 text-uppercase fw-semibold">Incidencias abiertas</div>
+                <div class="small text-light text-uppercase fw-semibold">Incidencias abiertas</div>
                 <div class="fs-4 fw-bold text-white mt-1">{{ $kpis['open_incidents'] ?? 0 }}</div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-xl-2">
             <div class="p-3 rounded border border-secondary bg-dark bg-opacity-75 h-100">
-                <div class="small text-white-50 text-uppercase fw-semibold">Urgentes activas</div>
+                <div class="small text-light text-uppercase fw-semibold">Urgentes activas</div>
                 <div class="fs-4 fw-bold text-danger mt-1">{{ $kpis['urgent_incidents'] ?? 0 }}</div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-xl-2">
             <div class="p-3 rounded border border-secondary bg-dark bg-opacity-75 h-100">
-                <div class="small text-white-50 text-uppercase fw-semibold">Técnicos activos</div>
+                <div class="small text-light text-uppercase fw-semibold">Técnicos activos</div>
                 <div class="fs-4 fw-bold text-success mt-1">{{ $kpis['available_technicians'] ?? 0 }}</div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-xl-2">
             <div class="p-3 rounded border border-secondary bg-dark bg-opacity-75 h-100">
-                <div class="small text-white-50 text-uppercase fw-semibold">Empresas gestoras</div>
+                <div class="small text-light text-uppercase fw-semibold">Empresas gestoras</div>
                 <div class="fs-4 fw-bold text-white mt-1">{{ $kpis['companies_count'] ?? 0 }}</div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-xl-2">
             <div class="p-3 rounded border border-secondary bg-dark bg-opacity-75 h-100">
-                <div class="small text-white-50 text-uppercase fw-semibold">Comunidades</div>
+                <div class="small text-light text-uppercase fw-semibold">Comunidades</div>
                 <div class="fs-4 fw-bold text-white mt-1">{{ $kpis['communities_count'] ?? 0 }}</div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-xl-2">
             <div class="p-3 rounded border border-secondary bg-dark bg-opacity-75 h-100">
-                <div class="small text-white-50 text-uppercase fw-semibold">Comisiones totales</div>
+                <div class="small text-light text-uppercase fw-semibold">Comisiones totales</div>
                 <div class="fs-4 fw-bold text-yellow mt-1">
                     {{ number_format((float) ($kpis['total_commissions'] ?? 0), 2, ',', '.') }} €
                 </div>
@@ -114,9 +110,8 @@
     </div>
 
     {{-- Navegación de pestañas --}}
-    <div class="card bg-dark border-secondary shadow-sm">
-        <div class="card-header border-secondary pb-0">
-            <ul class="nav nav-tabs card-header-tabs flex-nowrap overflow-x-auto" id="adminPanelTabs" role="tablist">
+    <div class="perfil-panel perfil-panel-accent p-4">
+            <ul class="nav nav-tabs flex-wrap border-secondary mb-3" id="adminPanelTabs" role="tablist">
                 @foreach ($tabs as $tabKey => $tabData)
                     <li class="nav-item" role="presentation">
                         <button
@@ -130,13 +125,13 @@
                     </li>
                 @endforeach
             </ul>
-        </div>
+
 
         <div class="card-body">
             {{-- Barra de búsqueda + botón de alta contextual --}}
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                 <div class="input-group" style="max-width: 380px;">
-                    <span class="input-group-text bg-dark border-secondary text-white-50">Buscar</span>
+                    <span class="input-group-text bg-dark border-secondary text-light">Buscar</span>
                     <input type="search" id="adminTableSearch" class="form-control bg-dark text-white border-secondary"
                         placeholder="Filtrar registros de esta pestaña...">
                 </div>
