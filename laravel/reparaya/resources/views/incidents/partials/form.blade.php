@@ -2,10 +2,11 @@
 @php
     /** @var \App\Models\User $authUser */
     $authUser = auth()->user();
-    $isAdminForm = $authUser->hasRole(\App\Enums\UserRole::Admin);
-    $isManagerForm = $authUser->hasRole(\App\Enums\UserRole::PropertyManager);
     /** @var iterable<int, \App\Models\User> $clientOptions */
     $clientOptions = $clients ?? [];
+    $isAdminForm = $authUser->hasRole(\App\Enums\UserRole::Admin) && count($clientOptions) > 0;
+    $isManagerForm = $authUser->hasRole(\App\Enums\UserRole::PropertyManager);
+    
 @endphp
 
 <form method="POST" action="{{ route('incidents.store') }}" novalidate>

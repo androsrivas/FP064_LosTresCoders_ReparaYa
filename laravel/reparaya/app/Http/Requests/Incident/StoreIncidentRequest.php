@@ -62,7 +62,7 @@ class StoreIncidentRequest extends FormRequest
         return [
             'client_id'     => $isAdmin
                 ? [
-                    'required',
+                    'nullable',
                     'integer',
                     Rule::exists('users', 'id')->whereNull('deleted_at'),
                 ]

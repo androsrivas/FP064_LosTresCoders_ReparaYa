@@ -49,7 +49,7 @@ final class IncidentController extends Controller
             $authUser = Auth::user();
             $validated = $request->validated();
 
-            $targetClient = $authUser->hasRole(\App\Enums\UserRole::Admin)
+            $targetClient = ($authUser->hasRole(\App\Enums\UserRole::Admin) && ! empty($validated['client_id']))
                 ? \App\Models\User::findOrFail((int) $validated['client_id'])
                 : $authUser;
 
