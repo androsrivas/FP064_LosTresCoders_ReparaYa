@@ -61,13 +61,14 @@ final class IncidentController extends Controller
     }
 
     /**
-     * Detalle de una incidencia (pensado para cargarlo en el modal AJAX).
+     * Detalle de una incidencia (cargado por AJAX en el modal reutilizable).
      */
     public function show(Incident $incident): View
     {
         Gate::authorize('view', $incident);
 
         $incident->load([
+            'client',
             'speciality',
             'community',
             'technician.user',
@@ -75,7 +76,45 @@ final class IncidentController extends Controller
             'comments.user',
         ]);
 
-        return view('incidents.partials.detail', compact('incident'));
+        $user = Auth::user();
+        $isAdmin = $user->hasRole(\App\Enums\UserRole::Admin);
+        $isTechnician = $user->hasRole(\App\Enums\UserRole::Technician);
+        $isOwner = $incident->client_id === $user->id;
+
+        $isCancellableStatus = in_array(
+            $incident->status,
+            [IncidentStatus::Pending, IncidentStatus::Assigned],
+            true
+        );
+
+        $hasEnoughAdvance = $incident->service_date !== null
+            && $incident->service_date->gt(now()->addHours(IncidentService::MIN_HOURS_ADVANCE));
+
+        $canClientCancel = $isOwner && $isCancellableStatus && $hasEnoughAdvance;
+        $canComment = Gate::allows('comment', $incident);
+        $canAdvanceStatus = Gate::allows('advanceStatus', $incident)
+            && in_array($incident->status, [IncidentStatus::Assigned, IncidentStatus::InProgress], true);
+
+        $compatibleTechnicians = collect();
+        if ($isAdmin && $isCancellableStatus) {
+            $compatibleTechnicians = \App\Models\Technician::with('user')
+                ->where('speciality_id', $incident->speciality_id)
+                ->where('is_available', true)
+                ->get()
+                ->sortBy(fn ($tech) => $tech->user?->name ?? '');
+        }
+
+        return view('incidents.partials.detail', compact(
+            'incident',
+            'isAdmin',
+            'isTechnician',
+            'isOwner',
+            'isCancellableStatus',
+            'canClientCancel',
+            'canComment',
+            'canAdvanceStatus',
+            'compatibleTechnicians'
+        ));
     }
 
     /**
