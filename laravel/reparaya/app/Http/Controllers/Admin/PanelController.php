@@ -170,7 +170,7 @@ final class PanelController extends Controller
             ->filter(fn (Commission $commission): bool => $commission->finished_at !== null)
             ->groupBy(fn (Commission $commission): string => $commission->finished_at->format('Y-m'))
             ->map(function (Collection $items, string $yearMonth): array {
-                $date = Carbon::createFromFormat('Y-m', $yearMonth)->locale('es');
+                $date = Carbon::createFromFormat('!Y-m', $yearMonth)->locale('es');
 
                 $byCompany = $items
                     ->groupBy('management_company_id')
