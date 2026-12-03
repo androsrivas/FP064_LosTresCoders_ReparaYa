@@ -29,8 +29,8 @@ final class UserController extends Controller
         $showTrashed = $request->boolean('bajas');
 
         $users = User::query()
-            ->when($selectedRole, fn ($query) => $query->where('role', $selectedRole))
-            ->when($showTrashed, fn ($query) => $query->onlyTrashed())
+            ->when($selectedRole, fn($query) => $query->where('role', $selectedRole))
+            ->when($showTrashed, fn($query) => $query->onlyTrashed())
             ->orderBy('name')
             ->get();
 
@@ -104,15 +104,13 @@ final class UserController extends Controller
 
     private function redirectAfterAction(Request $request, string $message, bool $backFallback = false): RedirectResponse
     {
-        if ($request->boolean('_from_panel')) {
+        if ($request->boolean('_from_panel') || !$backFallback) {
             return redirect()
                 ->route('admin.home')
                 ->with('active_tab', 'usuarios')
                 ->with('success', $message);
         }
 
-        return $backFallback
-            ? back()->with('success', $message)
-            : redirect()->route('admin.users.index')->with('success', $message);
+        return back()->with('success', $message);
     }
 }

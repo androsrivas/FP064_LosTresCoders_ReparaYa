@@ -62,18 +62,12 @@ final class SpecialityController extends Controller
 
     private function redirectAfterAction(Request $request, string $message, bool $isError = false): RedirectResponse
     {
-        if ($request->boolean('_from_panel')) {
-            $redirect = redirect()
-                ->route('admin.home')
-                ->with('active_tab', 'especialidades');
+        $redirect = redirect()
+            ->route('admin.home')
+            ->with('active_tab', 'especialidades');
 
-            return $isError
-                ? $redirect->withErrors(['general' => $message])
-                : $redirect->with('success', $message);
-        }
-
-        return redirect()
-            ->route('admin.specialities.index')
-            ->with($isError ? 'error' : 'success', $message);
+        return $isError
+            ? $redirect->withErrors(['general' => $message])
+            : $redirect->with('success', $message);
     }
 }

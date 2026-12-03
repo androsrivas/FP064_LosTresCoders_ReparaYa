@@ -39,19 +39,19 @@ final class TechnicianController extends Controller
 
         DB::transaction(function () use ($data): void {
             $user = new User([
-                'name'     => $data['full_name'],
-                'email'    => $data['email'],
-                'phone'    => $data['phone'] ?? null,
+                'name' => $data['full_name'],
+                'email' => $data['email'],
+                'phone' => $data['phone'] ?? null,
                 'password' => $data['password'],
             ]);
             $user->role = UserRole::Technician;
             $user->save();
 
             Technician::create([
-                'user_id'       => $user->id,
-                'full_name'     => $data['full_name'],
+                'user_id' => $user->id,
+                'full_name' => $data['full_name'],
                 'speciality_id' => $data['speciality_id'],
-                'is_available'  => (bool) ($data['is_available'] ?? false),
+                'is_available' => (bool) ($data['is_available'] ?? false),
             ]);
         });
 
@@ -72,7 +72,7 @@ final class TechnicianController extends Controller
 
         DB::transaction(function () use ($data, $technician): void {
             $userUpdates = [
-                'name'  => $data['full_name'],
+                'name' => $data['full_name'],
                 'email' => $data['email'],
                 'phone' => $data['phone'] ?? null,
             ];
@@ -93,10 +93,10 @@ final class TechnicianController extends Controller
             }
 
             $technician->update([
-                'user_id'       => $userId,
-                'full_name'     => $data['full_name'],
+                'user_id' => $userId,
+                'full_name' => $data['full_name'],
                 'speciality_id' => $data['speciality_id'],
-                'is_available'  => (bool) ($data['is_available'] ?? false),
+                'is_available' => (bool) ($data['is_available'] ?? false),
             ]);
         });
 
@@ -135,18 +135,12 @@ final class TechnicianController extends Controller
 
     private function redirectAfterAction(Request $request, string $message, bool $isError = false): RedirectResponse
     {
-        if ($request->boolean('_from_panel')) {
-            $redirect = redirect()
-                ->route('admin.home')
-                ->with('active_tab', 'tecnicos');
+        $redirect = redirect()
+            ->route('admin.home')
+            ->with('active_tab', 'tecnicos');
 
-            return $isError
-                ? $redirect->withErrors(['general' => $message])
-                : $redirect->with('success', $message);
-        }
-
-        return redirect()
-            ->route('admin.technicians.index')
-            ->with($isError ? 'error' : 'success', $message);
+        return $isError
+            ? $redirect->withErrors(['general' => $message])
+            : $redirect->with('success', $message);
     }
 }

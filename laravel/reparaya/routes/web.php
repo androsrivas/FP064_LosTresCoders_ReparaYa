@@ -94,21 +94,21 @@ Route::middleware('auth')->group(function (): void {
             ->parameters(['comunidades' => 'community']);
 
         Route::resource('especialidades', SpecialityController::class)
+            ->only(['store', 'update', 'destroy'])
             ->names('specialities')
-            ->parameters(['especialidades' => 'speciality'])
-            ->except(['show']);
+            ->parameters(['especialidades' => 'speciality']);
 
         Route::resource('tecnicos', TechnicianController::class)
+            ->only(['store', 'update', 'destroy'])
             ->names('technicians')
-            ->parameters(['tecnicos' => 'technician'])
-            ->except(['show']);
+            ->parameters(['tecnicos' => 'technician']);
 
         Route::patch('/tecnicos/{technician}/restaurar', [TechnicianController::class, 'restore'])
             ->withTrashed()
             ->name('technicians.restore');
 
         Route::resource('usuarios', UserController::class)
-            ->except(['show'])
+            ->only(['store', 'update', 'destroy'])
             ->names('users')
             ->parameters(['usuarios' => 'user']);
 
