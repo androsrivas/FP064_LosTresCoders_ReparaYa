@@ -24,7 +24,7 @@ enum UserRole: string
     public function homeRoute(): string
     {
         return match ($this) {
-            self::Admin => 'admin.home',
+            self::Admin => 'technician.home', // Temporal hasta que el panel de administracion exista
             self::Technician => 'technician.home',
             self::Customer => 'home',
             self::PropertyManager => 'profile.show'
@@ -37,21 +37,16 @@ enum UserRole: string
      * 
      * @return list<array{0: string, 1: string}>
      */
-    public function menu(): array
+   public function menu(): array
     {
         return match ($this) {
             self::Admin => [
+                ['Mis Gestiones', 'profile.show'],
+                ['Agenda', 'technician.home'],   
                 ['Panel', 'admin.home'],
-                ['Incidencias', 'admin.incidents.index'],
-                ['Calendario', 'admin.calendar'],
-                ['Usuarios', 'admin.users.index'],
-                ['Técnicos', 'admin.technicians.index'],
-                ['Servicios', 'admin.specialities.index'],
-                ['Gestoras', 'admin.management-companies.index'],
-                ['Zonas', 'admin.zones.index'],
-                ['Liquidaciones', 'admin.settlements.index'],
             ],
             self::Technician => [
+                ['Mis Gestiones', 'profile.show'],
                 ['Mi agenda', 'technician.home'],
             ],
             self::Customer => [
