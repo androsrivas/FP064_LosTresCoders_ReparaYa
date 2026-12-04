@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Tests\Feature;
@@ -14,7 +15,7 @@ final class AdminUserCrudTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
-   
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -27,7 +28,7 @@ final class AdminUserCrudTest extends TestCase
         $customer = User::factory()->create(['role' => UserRole::Customer]);
 
         $this->actingAs($customer)
-            ->get(route('admin.users.index'))
+            ->post(route('admin.users.store'), $this->validData())
             ->assertForbidden();
     }
 
@@ -36,7 +37,8 @@ final class AdminUserCrudTest extends TestCase
         $this->actingAs($this->admin)
             ->post(route('admin.users.store'), $this->validData())
             ->assertSessionHasNoErrors()
-            ->assertRedirect(route('admin.users.index'));
+            ->assertRedirect(route('admin.home'))
+            ->assertSessionHas('active_tab', 'usuarios');
 
         $created = User::where('email', 'nuevo@reparaya.test')->firstOrFail();
         $this->assertSame(UserRole::Admin, $created->role);
@@ -64,7 +66,7 @@ final class AdminUserCrudTest extends TestCase
                 'name' => 'Nombre cambiado',
                 'email' => $other->email,
                 'password' => '',
-                'password' => '',
+                'password_confirmation' => '',
             ])
             ->assertSessionHasNoErrors();
 
@@ -73,12 +75,15 @@ final class AdminUserCrudTest extends TestCase
         $this->assertTrue(Hash::check('original123', $other->password));
     }
 
-    public function test_admin_cannot_edit_a_customer(): void
+    public function test_admin_cannot_update_a_customer(): void
     {
         $customer = User::factory()->create(['role' => UserRole::Customer]);
 
         $this->actingAs($this->admin)
-            ->get(route('admin.users.edit', $customer))
+            ->put(route('admin.users.update', $customer), [
+                'name' => 'Intento no autorizado',
+                'email' => $customer->email,
+            ])
             ->assertForbidden();
     }
 
@@ -102,8 +107,8 @@ final class AdminUserCrudTest extends TestCase
         $this->actingAs($this->admin)
             ->delete(route('admin.users.destroy', $this->admin))
             ->assertForbidden();
-        
-            $this->assertNotSoftDeleted($this->admin);
+
+        $this->assertNotSoftDeleted($this->admin);
     }
 
     public function test_admin_cannot_delete_a_technician(): void
@@ -118,6 +123,7 @@ final class AdminUserCrudTest extends TestCase
 
     /**
      * Datos válidos de alta; $overrides permite cambiar o añadir campos.
+     *
      * @param array<string, mixed> $overrides
      * @return array<string, mixed>
      */

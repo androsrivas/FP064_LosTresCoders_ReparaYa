@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SpecialityRequest;
 use App\Models\Speciality;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 final class SpecialityController extends Controller
@@ -29,9 +30,7 @@ final class SpecialityController extends Controller
     {
         Speciality::create($request->validated());
 
-        return redirect()
-            ->route('admin.specialities.index')
-            ->with('success', 'Especialidad creada correctamente.');
+        return $this->redirectAfterAction($request, 'Especialidad creada correctamente.');
     }
 
     public function edit(Speciality $speciality): View
@@ -43,23 +42,32 @@ final class SpecialityController extends Controller
     {
         $speciality->update($request->validated());
 
-        return redirect()
-            ->route('admin.specialities.index')
-            ->with('success', 'Especialidad actualizada correctamente.');
+        return $this->redirectAfterAction($request, 'Especialidad actualizada correctamente.');
     }
 
-    public function destroy(Speciality $speciality): RedirectResponse
+    public function destroy(Request $request, Speciality $speciality): RedirectResponse
     {
         if ($speciality->technicians()->exists() || $speciality->incidents()->exists()) {
-            return redirect()
-                ->route('admin.specialities.index')
-                ->with('error', 'No se puede eliminar la especialidad porque tiene técnicos o incidencias asociadas.');
+            return $this->redirectAfterAction(
+                $request,
+                'No se puede eliminar la especialidad porque tiene técnicos o incidencias asociadas.',
+                isError: true
+            );
         }
 
         $speciality->delete();
 
-        return redirect()
-            ->route('admin.specialities.index')
-            ->with('success', 'Especialidad eliminada correctamente.');
+        return $this->redirectAfterAction($request, 'Especialidad eliminada correctamente.');
+    }
+
+    private function redirectAfterAction(Request $request, string $message, bool $isError = false): RedirectResponse
+    {
+        $redirect = redirect()
+            ->route('admin.home')
+            ->with('active_tab', 'especialidades');
+
+        return $isError
+            ? $redirect->withErrors(['general' => $message])
+            : $redirect->with('success', $message);
     }
 }

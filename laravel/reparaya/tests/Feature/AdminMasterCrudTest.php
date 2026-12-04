@@ -27,20 +27,15 @@ final class AdminMasterCrudTest extends TestCase
     {
         parent::setUp();
 
-        //Temporal solo para ejecución local antes de fusionar con migration/laravel
-        //config(['app.url' => 'http://localhost']);
-        //$this->app['url']->forceRootUrl('http://localhost');
-
         $this->seed(SpecialitySeeder::class);
         $this->admin = User::factory()->create(['role' => UserRole::Admin]);
     }
 
-    public function test_non_admin_cannot_access_specialities_or_technicians_crud(): void
+    public function test_non_admin_cannot_access_admin_panel(): void
     {
         $customer = User::factory()->create(['role' => UserRole::Customer]);
 
-        $this->assertForbiddenRoute($customer, route('admin.specialities.index'));
-        $this->assertForbiddenRoute($customer, route('admin.technicians.index'));
+        $this->assertForbiddenRoute($customer, route('admin.home'));
     }
 
     public function test_admin_can_create_speciality(): void
@@ -55,7 +50,8 @@ final class AdminMasterCrudTest extends TestCase
                 'base_salary' => 1850.50,
                 'base_price' => 75.00,
             ])
-            ->assertRedirect(route('admin.specialities.index'))
+            ->assertRedirect(route('admin.home'))
+            ->assertSessionHas('active_tab', 'especialidades')
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('specialities', [
@@ -80,8 +76,8 @@ final class AdminMasterCrudTest extends TestCase
             ->delete(route('admin.specialities.destroy', $speciality), [
                 '_token' => 'test-token',
             ])
-            ->assertRedirect(route('admin.specialities.index'))
-            ->assertSessionHas('error');
+            ->assertRedirect(route('admin.home'))
+            ->assertSessionHasErrors('general');
 
         $this->assertDatabaseHas('specialities', ['id' => $speciality->id]);
     }
@@ -98,8 +94,8 @@ final class AdminMasterCrudTest extends TestCase
             ->delete(route('admin.specialities.destroy', $speciality), [
                 '_token' => 'test-token',
             ])
-            ->assertRedirect(route('admin.specialities.index'))
-            ->assertSessionHas('error');
+            ->assertRedirect(route('admin.home'))
+            ->assertSessionHasErrors('general');
 
         $this->assertDatabaseHas('specialities', ['id' => $speciality->id]);
     }
@@ -120,7 +116,8 @@ final class AdminMasterCrudTest extends TestCase
                 'speciality_id' => $speciality->id,
                 'is_available' => '1',
             ])
-            ->assertRedirect(route('admin.technicians.index'))
+            ->assertRedirect(route('admin.home'))
+            ->assertSessionHas('active_tab', 'tecnicos')
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('users', [
@@ -154,8 +151,8 @@ final class AdminMasterCrudTest extends TestCase
             ->delete(route('admin.technicians.destroy', $technician), [
                 '_token' => 'test-token',
             ])
-            ->assertRedirect(route('admin.technicians.index'))
-            ->assertSessionHas('error');
+            ->assertRedirect(route('admin.home'))
+            ->assertSessionHasErrors('general');
 
         $this->assertDatabaseHas('technicians', ['id' => $technician->id]);
     }

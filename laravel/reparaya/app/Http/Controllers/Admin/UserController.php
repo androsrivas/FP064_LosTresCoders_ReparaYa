@@ -29,8 +29,8 @@ final class UserController extends Controller
         $showTrashed = $request->boolean('bajas');
 
         $users = User::query()
-            ->when($selectedRole, fn ($query) => $query->where('role', $selectedRole))
-            ->when($showTrashed, fn ($query) => $query->onlyTrashed())
+            ->when($selectedRole, fn($query) => $query->where('role', $selectedRole))
+            ->when($showTrashed, fn($query) => $query->onlyTrashed())
             ->orderBy('name')
             ->get();
 
@@ -53,9 +53,7 @@ final class UserController extends Controller
         $user->role = UserRole::Admin;
         $user->save();
 
-        return redirect()
-            ->route('admin.users.index')
-            ->with('success', 'Administrador creado correctamente.');
+        return $this->redirectAfterAction($request, 'Administrador creado correctamente.');
     }
 
     public function edit(User $user): View
@@ -80,29 +78,39 @@ final class UserController extends Controller
 
         $user->update($data);
 
-        return redirect()
-            ->route('admin.users.index')
-            ->with('success', 'Administrador actualizado correctamente.');
+        return $this->redirectAfterAction($request, 'Administrador actualizado correctamente.');
     }
 
     /**
      * Baja lógica (soft delete): se conserva el historial de incidencias y comentarios.
      */
-    public function destroy(User $user): RedirectResponse
+    public function destroy(Request $request, User $user): RedirectResponse
     {
         Gate::authorize('delete', $user);
 
         $user->delete();
 
-        return back()->with('success', "Usuario {$user->name} dado de baja.");
+        return $this->redirectAfterAction($request, "Usuario {$user->name} dado de baja.", backFallback: true);
     }
 
-    public function restore(User $user): RedirectResponse
+    public function restore(Request $request, User $user): RedirectResponse
     {
         Gate::authorize('restore', $user);
 
         $user->restore();
 
-        return back()->with('success', "Usuario {$user->name} restaurado.");
+        return $this->redirectAfterAction($request, "Usuario {$user->name} restaurado.", backFallback: true);
+    }
+
+    private function redirectAfterAction(Request $request, string $message, bool $backFallback = false): RedirectResponse
+    {
+        if ($request->boolean('_from_panel') || !$backFallback) {
+            return redirect()
+                ->route('admin.home')
+                ->with('active_tab', 'usuarios')
+                ->with('success', $message);
+        }
+
+        return back()->with('success', $message);
     }
 }
