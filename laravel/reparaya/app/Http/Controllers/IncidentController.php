@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 
 use App\Enums\IncidentStatus;
 use App\Enums\Urgency;
+use App\Enums\UserRole;
 use App\Exceptions\Incident\IncidentException;
 use App\Models\Incident;
 use App\Models\Speciality;
+use App\Models\Technician;
 use App\Services\IncidentService;
 use App\Http\Requests\Incident\AdvanceIncidentStatusRequest;
 use App\Http\Requests\Incident\AssignTechnicianRequest;
@@ -77,8 +79,8 @@ final class IncidentController extends Controller
         ]);
 
         $user = Auth::user();
-        $isAdmin = $user->hasRole(\App\Enums\UserRole::Admin);
-        $isTechnician = $user->hasRole(\App\Enums\UserRole::Technician);
+        $isAdmin = $user->hasRole(UserRole::Admin);
+        $isTechnician = $user->hasRole(UserRole::Technician);
         $isOwner = $incident->client_id === $user->id;
 
         $isCancellableStatus = $incident->isCancellable();
@@ -91,7 +93,7 @@ final class IncidentController extends Controller
 
         $compatibleTechnicians = collect();
         if ($isAdmin && $isCancellableStatus) {
-            $compatibleTechnicians = \App\Models\Technician::with('user')
+            $compatibleTechnicians = Technician::with('user')
                 ->where('speciality_id', $incident->speciality_id)
                 ->where('is_available', true)
                 ->get()
