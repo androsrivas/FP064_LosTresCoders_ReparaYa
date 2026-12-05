@@ -37,6 +37,7 @@
                 </button>
             </div>
         </div>
+
         {{-- Errores de las acciones del modal de detalle (asignar, avanzar estado, cancelar) --}}
         @if ($errors->any())
             <div class="alert alert-danger alert-flash mb-3" role="alert">

@@ -195,5 +195,4 @@ final class IncidentDetailTest extends TestCase
             ->assertOk()
             ->assertDontSee('No es posible cancelar con menos de');
     }
-
 }
