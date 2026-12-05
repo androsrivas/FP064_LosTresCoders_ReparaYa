@@ -40,6 +40,11 @@
         </div>
     </div>
 
+    {{-- Errores de dominio --}}
+    @error('general')
+        <div class="alert alert-danger alert-flash mb-4" role="alert">{{ $message }}</div>
+    @enderror
+
     {{-- Tarjetas KPI --}}
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-4 col-xl-2">
