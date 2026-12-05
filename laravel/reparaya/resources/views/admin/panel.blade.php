@@ -198,7 +198,7 @@
                 @include('incidents.partials.form', [
                     'clients'      => $clients,
                     'specialities' => $specialities,
-                    'redirectTo'   => route('admin.home'),
+                    'redirectTo'   => 'admin.home',
                 ])
             </div>
         </div>
