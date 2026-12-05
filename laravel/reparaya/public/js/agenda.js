@@ -18,8 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
         dayList.sort((a, b) => (a.time_formatted || '').localeCompare(b.time_formatted || ''));
     });
 
-    const incidentsById = new Map(incidents.map((inc) => [String(inc.id), inc]));
-
     // =========================================================================
     // 1. PAGINACIÓN DE TARJETAS DE INCIDENCIAS (10 POR PÁGINA)
     // =========================================================================
