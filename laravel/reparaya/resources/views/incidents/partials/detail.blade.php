@@ -12,7 +12,7 @@
     $detailUrl = route('incidents.show', $incident);
 @endphp
 
-<div id="incidentDetailContainer" data-detail-url="{{ $detailUrl }}">
+<div id="incidentDetailContainer">
     {{-- ========================================== --}}
     {{-- 1. BLOQUE SUPERIOR: Información + Acciones + Historial --}}
     {{-- ========================================== --}}

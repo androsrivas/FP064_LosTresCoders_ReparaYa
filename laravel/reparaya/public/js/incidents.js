@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Apertura desde cualquier botón con data-detail-url (Mis Gestiones, Agenda, Admin)
     document.addEventListener('click', (event) => {
         const trigger = event.target.closest('[data-detail-url]');
-        if (!trigger || trigger.id === 'incidentDetailContainer') return;
+        if (!trigger) return;
 
         window.openIncidentDetailModal(trigger.dataset.detailUrl);
     });
