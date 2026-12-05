@@ -25,12 +25,9 @@ final class AgendaController extends Controller
         abort_if(! $isAdmin && $technician === null, 403, 'El usuario no tiene una ficha de técnico vinculada.');
 
         $baseQuery = Incident::with([
-            'client',
             'community.zone',
             'speciality',
             'technician.user',
-            'comments.user',
-            'statusLogs.user',
         ]);
 
         if (! $isAdmin) {
@@ -100,17 +97,8 @@ final class AgendaController extends Controller
             'address' => $inc->address ?? 'Dirección no especificada',
             'community' => $inc->community?->name,
             'zone' => $inc->community?->zone?->name,
-            'client_name' => $inc->client?->name ?? 'Cliente',
-            'technician_name' => $inc->technician?->user?->name ?? 'Sin asignar',
             'date_key' => $inc->service_date?->format('Y-m-d'),
-            'date_formatted' => $inc->service_date?->format('d/m/Y H:i') ?? 'Sin fecha',
             'time_formatted' => $inc->service_date?->format('H:i') ?? '--:--',
-            'status_logs' => $inc->statusLogs->map(fn ($log): array => [
-                'status' => $log->new_status->value,
-                'date' => $log->created_at?->format('d/m/Y H:i') ?? '',
-                'note' => $log->note,
-                'user' => $log->user?->name,
-            ])->values()->all(),
         ])->values();
     }
 }

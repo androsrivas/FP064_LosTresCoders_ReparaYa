@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Apertura desde cualquier botón con data-detail-url (Mis Gestiones, Agenda, Admin)
     document.addEventListener('click', (event) => {
         const trigger = event.target.closest('[data-detail-url]');
-        if (!trigger || trigger.id === 'incidentDetailContainer') return;
+        if (!trigger) return;
 
         window.openIncidentDetailModal(trigger.dataset.detailUrl);
     });
@@ -107,12 +107,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (submitBtn) submitBtn.disabled = false;
             }
             return;
-        }
-
-        // Confirmación estándar para formularios de cancelación
-        const confirmMessage = event.target.dataset.confirm;
-        if (confirmMessage && !confirm(confirmMessage)) {
-            event.preventDefault();
         }
     });
 });

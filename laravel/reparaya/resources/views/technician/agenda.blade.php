@@ -38,6 +38,15 @@
             </div>
         </div>
 
+        {{-- Errores de las acciones del modal de detalle (asignar, avanzar estado, cancelar) --}}
+        @if ($errors->any())
+            <div class="alert alert-danger alert-flash mb-3" role="alert">
+                @foreach ($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
+
         {{-- FILA 1: BARRA COMPACTA DE ESTADÍSTICAS --}}
         <div class="row g-2 mb-4">
             <div class="col-6 col-md">
