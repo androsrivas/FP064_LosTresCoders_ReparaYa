@@ -158,19 +158,6 @@
         </div>
     </div>
 
-    {{-- MODAL 3: DETALLE DE INCIDENCIA --}}
-    <div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="modal-title h5" id="detailModalLabel">Detalle de la incidencia</h2>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                </div>
-                <div class="modal-body" id="detailContent">Cargando...</div>
-            </div>
-        </div>
-    </div>
-
     @if ($isManager)
         {{-- MODAL 4: NUEVA COMUNIDAD --}}
         <div class="modal fade" id="nuevaComunidadModal" tabindex="-1" aria-labelledby="nuevaComunidadModalLabel" aria-hidden="true"
@@ -295,7 +282,6 @@
     @endif
 
     @push('scripts')
-        <script src="{{ asset('js/incidents.js') }}"></script>
         <script src="{{ asset('js/profile.js') }}"></script>
     @endpush
 @endsection

@@ -18,8 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
         dayList.sort((a, b) => (a.time_formatted || '').localeCompare(b.time_formatted || ''));
     });
 
-    const incidentsById = new Map(incidents.map((inc) => [String(inc.id), inc]));
-
     // =========================================================================
     // 1. PAGINACIÓN DE TARJETAS DE INCIDENCIAS (10 POR PÁGINA)
     // =========================================================================
@@ -382,64 +380,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================================
-    // 3. MODAL PROVISIONAL DE DETALLE DE INCIDENCIA
+    // 3. APERTURA DEL MODAL UNIFICADO DE DETALLE DE INCIDENCIA
     // =========================================================================
     document.addEventListener('click', (e) => {
         const trigger = e.target.closest('.js-open-incident-detail');
-        if (!trigger) return;
+        if (!trigger || trigger.dataset.detailUrl) return;
 
         const incidentId = trigger.dataset.incidentId;
-        const inc = incidentsById.get(String(incidentId));
-        const modalEl = document.getElementById('detalleIncidenciaModal');
-        const bodyEl = document.getElementById('contenidoDetalleIncidencia');
+        if (!incidentId) return;
 
-        if (!inc || !modalEl || !bodyEl) return;
-
-        const logsHtml =
-            inc.status_logs.length > 0
-                ? `<ul class="list-group">
-                    ${inc.status_logs
-                        .map(
-                            (log) => `
-                        <li class="list-group-item agenda-subcard px-3 py-2 small">
-                            <div class="d-flex justify-content-between">
-                                <strong class="text-yellow">${escapeHtml(log.status)}</strong>
-                                <span class="text-white-50 extra-small">${escapeHtml(log.date)}</span>
-                            </div>
-                            ${log.note ? `<p class="mb-0 mt-1 text-light extra-small">${escapeHtml(log.note)}</p>` : ''}
-                        </li>`
-                        )
-                        .join('')}
-                   </ul>`
-                : '<p class="text-muted small mb-0">Sin cambios de estado registrados.</p>';
-
-        bodyEl.innerHTML = `
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom border-secondary">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge badge-yellow fw-bold">#${escapeHtml(inc.reference)}</span>
-                    ${inc.is_urgent ? '<span class="badge badge-status badge-urgencia-urgente">Urgente</span>' : ''}
-                </div>
-                <span class="badge badge-status ${getStatusBadgeClass(inc.status)}">${escapeHtml(inc.status)}</span>
-            </div>
-
-            <div class="row g-2 mb-3 small">
-                <div class="col-md-6"><strong class="text-white-50">Especialidad:</strong> <span class="text-light">${escapeHtml(inc.speciality)}</span></div>
-                <div class="col-md-6"><strong class="text-white-50">Fecha servicio:</strong> <span class="text-light">${escapeHtml(inc.date_formatted)}</span></div>
-                <div class="col-md-6"><strong class="text-white-50">Cliente:</strong> <span class="text-light">${escapeHtml(inc.client_name)}</span></div>
-                <div class="col-md-6"><strong class="text-white-50">Técnico:</strong> <span class="text-light">${escapeHtml(inc.technician_name)}</span></div>
-                <div class="col-12"><strong class="text-white-50">Dirección:</strong> <span class="text-light">${escapeHtml(inc.address)}</span></div>
-            </div>
-
-            <div class="agenda-subcard p-3 rounded border border-secondary border-opacity-50 mb-3">
-                <span class="d-block text-yellow fw-bold small mb-1">Descripción</span>
-                <p class="small text-light mb-0">${escapeHtml(inc.description)}</p>
-            </div>
-
-            <h3 class="h6 fw-bold text-yellow mb-2">Historial de estados (${inc.status_logs.length})</h3>
-            ${logsHtml}
-        `;
-
-        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        const baseUrl = document.getElementById('agendaIncidentsData')?.dataset.detailBaseUrl || '/incidencias';
+        if (typeof window.openIncidentDetailModal === 'function') {
+            window.openIncidentDetailModal(`${baseUrl}/${incidentId}`);
+        }
     });
 
     // Renderizado inicial del calendario

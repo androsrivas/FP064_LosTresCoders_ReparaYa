@@ -5,6 +5,7 @@ namespace App\Models;
 
 use App\Enums\IncidentStatus;
 use App\Enums\Urgency;
+use App\Services\IncidentService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -58,5 +59,22 @@ class Incident extends Model
     public function commission(): HasOne
     {
         return $this->hasOne(Commission::class);
+    }
+
+    /**
+     * Pendiente o Asignada: el servicio aún no ha empezado y se puede cancelar.
+     */
+    public function isCancellable(): bool
+    {
+        return in_array($this->status, [IncidentStatus::Pending, IncidentStatus::Assigned], true);
+    }
+
+    /**
+     * Queda más de la antelación mínima (IncidentService::MIN_HOURS_ADVANCE) hasta el servicio.
+     */
+    public function hasCancellationAdvance(): bool
+    {
+        return $this->service_date !== null
+            && $this->service_date->gt(now()->addHours(IncidentService::MIN_HOURS_ADVANCE));
     }
 }

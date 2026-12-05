@@ -38,6 +38,15 @@
             </div>
         </div>
 
+        {{-- Errores de las acciones del modal de detalle (asignar, avanzar estado, cancelar) --}}
+        @if ($errors->any())
+            <div class="alert alert-danger alert-flash mb-3" role="alert">
+                @foreach ($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
+
         {{-- FILA 1: BARRA COMPACTA DE ESTADÍSTICAS --}}
         <div class="row g-2 mb-4">
             <div class="col-6 col-md">
@@ -182,7 +191,8 @@
 
                                     <button type="button"
                                         class="btn btn-yellow btn-sm fw-bold flex-shrink-0 js-open-incident-detail"
-                                        data-incident-id="{{ $inc->id }}">
+                                        data-incident-id="{{ $inc->id }}"
+                                        data-detail-url="{{ route('incidents.show', $inc) }}">
                                         Ver Detalle
                                     </button>
                                 </div>
@@ -194,24 +204,7 @@
         </div>
     </div>
 
-    {{-- MODAL PROVISIONAL DE DETALLE DE INCIDENCIA --}}
-    <div class="modal fade" id="detalleIncidenciaModal" tabindex="-1" aria-labelledby="detalleIncidenciaModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="modal-title h5 fw-bold" id="detalleIncidenciaModalLabel">
-                        Detalle de la <span class="text-yellow">Incidencia</span>
-                    </h2>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                </div>
-                <div class="modal-body" id="contenidoDetalleIncidencia">
-                    <p class="text-muted small mb-0">Selecciona una incidencia para ver su información.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script id="agendaIncidentsData" type="application/json">@json($incidentsPayload)</script>
+    <script id="agendaIncidentsData" type="application/json" data-detail-base-url="{{ url('/incidencias') }}">@json($incidentsPayload)</script>
 
     @push('scripts')
         <script src="{{ asset('js/agenda.js') }}"></script>

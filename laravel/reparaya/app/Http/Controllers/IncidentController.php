@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 
 use App\Enums\IncidentStatus;
 use App\Enums\Urgency;
+use App\Enums\UserRole;
 use App\Exceptions\Incident\IncidentException;
 use App\Models\Incident;
 use App\Models\Speciality;
+use App\Models\Technician;
 use App\Services\IncidentService;
 use App\Http\Requests\Incident\AdvanceIncidentStatusRequest;
 use App\Http\Requests\Incident\AssignTechnicianRequest;
@@ -61,13 +63,14 @@ final class IncidentController extends Controller
     }
 
     /**
-     * Detalle de una incidencia (pensado para cargarlo en el modal AJAX).
+     * Detalle de una incidencia (cargado por AJAX en el modal reutilizable).
      */
     public function show(Incident $incident): View
     {
         Gate::authorize('view', $incident);
 
         $incident->load([
+            'client',
             'speciality',
             'community',
             'technician.user',
@@ -75,7 +78,39 @@ final class IncidentController extends Controller
             'comments.user',
         ]);
 
-        return view('incidents.partials.detail', compact('incident'));
+        $user = Auth::user();
+        $isAdmin = $user->hasRole(UserRole::Admin);
+        $isTechnician = $user->hasRole(UserRole::Technician);
+        $isOwner = $incident->client_id === $user->id;
+
+        $isCancellableStatus = $incident->isCancellable();
+        $hasEnoughAdvance = $incident->hasCancellationAdvance();
+
+        $canClientCancel = $isOwner && $isCancellableStatus && $hasEnoughAdvance;
+        $canComment = Gate::allows('comment', $incident);
+        $canAdvanceStatus = Gate::allows('advanceStatus', $incident)
+            && in_array($incident->status, [IncidentStatus::Assigned, IncidentStatus::InProgress], true);
+
+        $compatibleTechnicians = collect();
+        if ($isAdmin && $isCancellableStatus) {
+            $compatibleTechnicians = Technician::with('user')
+                ->where('speciality_id', $incident->speciality_id)
+                ->where('is_available', true)
+                ->get()
+                ->sortBy(fn ($tech) => $tech->user?->name ?? '');
+        }
+
+        return view('incidents.partials.detail', compact(
+            'incident',
+            'isAdmin',
+            'isTechnician',
+            'isOwner',
+            'isCancellableStatus',
+            'canClientCancel',
+            'canComment',
+            'canAdvanceStatus',
+            'compatibleTechnicians'
+        ));
     }
 
     /**
