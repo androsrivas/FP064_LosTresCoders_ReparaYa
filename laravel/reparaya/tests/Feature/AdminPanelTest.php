@@ -219,6 +219,36 @@ final class AdminPanelTest extends TestCase
         $this->assertNotSoftDeleted($techUser);
     }
 
+    public function test_admin_can_register_incident_for_customer_from_panel_modal(): void
+    {
+        $speciality = $this->createSpeciality();
+        $customer = User::factory()->create(['role' => UserRole::Customer]);
+
+        // El modal del panel debe enviar el NOMBRE de ruta, no la URL
+        $this->actingAs($this->admin)
+            ->get(route('admin.home'))
+            ->assertOk()
+            ->assertSee('name="redirect_to" value="admin.home"', false);
+
+        $this->actingAs($this->admin)
+            ->post(route('incidents.store'), [
+                'client_id' => $customer->id,
+                'speciality_id' => $speciality->id,
+                'description' => 'Fuga de agua en la cocina del cliente.',
+                'urgency' => Urgency::Standard->value,
+                'service_date' => now()->addDays(5)->format('Y-m-d\TH:i'),
+                'address' => 'Carrer Balmes 50, Barcelona',
+                'redirect_to' => 'admin.home',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('admin.home'));
+
+        $this->assertDatabaseHas('incidents', [
+            'client_id' => $customer->id,
+            'speciality_id' => $speciality->id,
+        ]);
+    }
+
     private function createSpeciality(): Speciality
     {
         return Speciality::create([
