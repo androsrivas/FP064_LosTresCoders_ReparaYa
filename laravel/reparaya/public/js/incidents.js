@@ -108,11 +108,5 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             return;
         }
-
-        // Confirmación estándar para formularios de cancelación
-        const confirmMessage = event.target.dataset.confirm;
-        if (confirmMessage && !confirm(confirmMessage)) {
-            event.preventDefault();
-        }
     });
 });
