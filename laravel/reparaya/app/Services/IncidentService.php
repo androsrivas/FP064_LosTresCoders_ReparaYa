@@ -85,11 +85,11 @@ final class IncidentService
 
             Gate::forUser($client)->authorize('cancel', $lockedIncident);
 
-            if (!in_array($lockedIncident->status, [IncidentStatus::Pending, IncidentStatus::Assigned], true)) {
+            if (!$lockedIncident->isCancellable()) {
                 throw IncidentNotCancellableException::forStatus($lockedIncident->status);
             }
 
-            if ($lockedIncident->service_date->lte(now()->addHours(self::MIN_HOURS_ADVANCE))) {
+            if (!$lockedIncident->hasCancellationAdvance()) {
                 throw CancellationDeadlineExceededException::withinHours(self::MIN_HOURS_ADVANCE);
             }
 

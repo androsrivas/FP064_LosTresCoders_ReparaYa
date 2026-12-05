@@ -81,14 +81,8 @@ final class IncidentController extends Controller
         $isTechnician = $user->hasRole(\App\Enums\UserRole::Technician);
         $isOwner = $incident->client_id === $user->id;
 
-        $isCancellableStatus = in_array(
-            $incident->status,
-            [IncidentStatus::Pending, IncidentStatus::Assigned],
-            true
-        );
-
-        $hasEnoughAdvance = $incident->service_date !== null
-            && $incident->service_date->gt(now()->addHours(IncidentService::MIN_HOURS_ADVANCE));
+        $isCancellableStatus = $incident->isCancellable();
+        $hasEnoughAdvance = $incident->hasCancellationAdvance();
 
         $canClientCancel = $isOwner && $isCancellableStatus && $hasEnoughAdvance;
         $canComment = Gate::allows('comment', $incident);
