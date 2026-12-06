@@ -53,6 +53,7 @@ final class ManagementCompanyController extends Controller
                 $userUpdates = [
                     'name'  => $data['name'],
                     'email' => $data['contact_email'],
+                    'phone' => $data['contact_phone'] ?? null,
                 ];
 
                 if (!empty($data['password'])) {

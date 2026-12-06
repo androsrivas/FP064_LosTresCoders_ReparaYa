@@ -110,6 +110,45 @@ final class AdminPanelTest extends TestCase
         $this->assertNotSoftDeleted($managerUser);
     }
 
+    public function test_updating_management_company_syncs_user_contact_data(): void
+    {
+        $manager = User::factory()->create([
+            'role' => UserRole::PropertyManager,
+            'phone' => '600000000',
+        ]);
+        $company = ManagementCompany::create([
+            'user_id' => $manager->id,
+            'name' => 'Gestora Antigua S.L.',
+            'tax_id' => 'B55554444',
+            'contact_email' => $manager->email,
+            'contact_phone' => '600000000',
+            'commission_rate' => 10.00,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.companies.update', $company), [
+                'name' => 'Gestora Renovada S.L.',
+                'tax_id' => 'B55554444',
+                'contact_email' => 'renovada@reparaya.test',
+                'contact_phone' => '611222333',
+                'commission_rate' => 12.00,
+            ])
+            ->assertRedirect(route('admin.home'))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('users', [
+            'id' => $manager->id,
+            'name' => 'Gestora Renovada S.L.',
+            'email' => 'renovada@reparaya.test',
+            'phone' => '611222333',
+        ]);
+
+        $this->assertDatabaseHas('management_companies', [
+            'id' => $company->id,
+            'contact_phone' => '611222333',
+        ]);
+    }
+
     public function test_management_company_with_communities_or_commissions_cannot_be_deleted(): void
     {
         $manager = User::factory()->create(['role' => UserRole::PropertyManager]);
