@@ -108,14 +108,31 @@ Los tests usan una base de datos SQLite en memoria, así que **no tocan** la bas
 
 ## Funcionalidades
 
-**Incluidas:**
+**Todos los roles:**
 
-- Registro, inicio y cierre de sesión propios, con redirección al panel de cada rol (administrador, particular, gestora, técnico) y menú según el rol.
-- Perfil propio: consulta, edición de datos y cambio de contraseña.
-- Incidencias (particular y gestora): listado, alta, detalle y cancelación.
-- Usuarios (administrador): alta y edición de administradores, y baja lógica y restauración de administradores y particulares (un administrador no puede darse de baja a sí mismo). Los particulares se dan de alta ellos mismos desde el registro.
+- Página de inicio pública (`/`) con registro e inicio de sesión en ventanas modales. Tras iniciar sesión, cada rol va a su página y ve solo su menú.
+- **Mis Gestiones** (`/perfil`): datos del perfil, cambio de contraseña y listado de las incidencias propias, con alta, detalle y cancelación.
+- **Detalle de incidencia** en ventana modal (AJAX), con el historial de estados y un foro de comentarios entre el cliente, el técnico asignado y el administrador, abierto mientras la incidencia no esté finalizada ni cancelada.
 
-**Pendientes:** CRUD de técnicos y especialidades, gestión de incidencias por el administrador, calendario, gestoras, zonas y liquidaciones. Los enlaces del menú aparecen automáticamente cuando existe la ruta (`Route::has()` en el layout).
+**Gestora:**
+
+- Alta, edición y eliminación de **sus** comunidades.
+- Liquidaciones: comisiones de las incidencias finalizadas en sus comunidades, agrupadas por mes.
+
+**Técnico:**
+
+- Agenda (`/tecnico`) con sus incidencias asignadas: listado paginado (urgentes primero) y calendario mensual, semanal o diario.
+- Avance del estado en obra: *Asignada → En curso → Finalizada*.
+
+**Administrador:** panel unificado (`/admin`) con indicadores y una pestaña por sección:
+
+- **Incidencias:** alta a nombre de un particular o una gestora, asignación de un técnico compatible y disponible, modificación y cancelación administrativa.
+- **Empresas gestoras** (alta junto con su usuario, edición, baja lógica y restauración), **comunidades**, **zonas** y **liquidaciones** mensuales.
+- **Técnicos** (alta junto con su usuario, edición, baja lógica y restauración) y **especialidades**.
+- **Usuarios:** alta y edición de administradores, y baja lógica y restauración de administradores y particulares (un administrador no puede darse de baja a sí mismo).
+- Acceso a la agenda (`/tecnico`) con las incidencias de todos los técnicos.
+
+**API pública:** `GET /api/servicios/zonas` devuelve los servicios finalizados agrupados por zona (ver [Incidencias por zona](#incidencias-por-zona)).
 
 ---
 
@@ -159,20 +176,20 @@ A partir de aquí, el código se organiza según la complejidad de cada parte:
 
 Cada usuario tiene un único rol (`App\Enums\UserRole`). Al iniciar sesión se le redirige a su panel (`UserRole::homeRoute()`) y el menú muestra solo sus secciones (`UserRole::menu()`).
 
-| Rol | Valor en BD | Panel | Puede hacer |
+| Rol | Valor en BD | Página tras el login | Puede hacer |
 |---|---|---|---|
-| Administrador | `admin` | `/admin` | Gestionar usuarios (alta y edición de administradores; baja y restauración de administradores y particulares) |
-| Particular | `particular` | `/cliente` | Crear, consultar y cancelar sus propias incidencias |
-| Gestora | `gestora` | `/gestora` | Crear, consultar y cancelar sus propias incidencias |
-| Técnico | `tecnico` | `/tecnico` | Panel provisional (pendiente) |
+| Administrador | `admin` | `/admin` | Gestionar incidencias, gestoras, comunidades, zonas, liquidaciones, técnicos, especialidades y usuarios desde el panel; consultar la agenda de todos los técnicos |
+| Particular | `particular` | `/` (inicio) | Crear, consultar, comentar y cancelar sus incidencias desde Mis Gestiones |
+| Gestora | `gestora` | `/perfil` (Mis Gestiones) | Lo mismo que el particular, asociando cada incidencia a una de sus comunidades; gestionar sus comunidades y consultar sus liquidaciones |
+| Técnico | `tecnico` | `/tecnico` | Consultar su agenda, comentar y avanzar el estado de las incidencias que tiene asignadas |
 
 Todos los roles pueden consultar y editar su perfil (`/perfil`). El registro público (`/registro`) crea siempre un **particular**: el rol no se acepta desde el formulario.
 
 Los permisos se comprueban en tres niveles:
 
 1. **Middleware `role`** (`EnsureUserHasRole`): limita cada grupo de rutas a uno o más roles, por ejemplo `role:particular,gestora`. Si el rol no coincide, devuelve `403`.
-2. **Policies**: deciden sobre un registro concreto. `IncidentPolicy` solo permite ver o cancelar una incidencia a su propietario. `UserPolicy` limita qué usuarios puede editar, dar de baja o restaurar el administrador.
-3. **Consultas filtradas**: los listados solo cargan los registros del usuario autenticado (por ejemplo, `where('client_id', Auth::id())` en las incidencias), así que nunca se muestran datos ajenos.
+2. **Policies**: deciden sobre un registro concreto. `IncidentPolicy` permite ver y comentar una incidencia a su propietario, al técnico asignado y al administrador; cancelarla, solo al propietario; y avanzar su estado, solo al técnico asignado. `CommunityPolicy` limita cada comunidad a la gestora propietaria. `UserPolicy` limita qué usuarios puede editar, dar de baja o restaurar el administrador.
+3. **Consultas filtradas**: los listados solo cargan los registros del usuario autenticado (por ejemplo, `where('client_id', Auth::id())` en las incidencias, o `where('technician_id', …)` en la agenda del técnico), así que nunca se muestran datos ajenos.
 
 Los errores `403` se muestran con la vista `resources/views/errors/403.blade.php`, dentro del layout de la aplicación.
 
