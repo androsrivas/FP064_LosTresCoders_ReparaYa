@@ -212,40 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================================
-    // 4. MODAL DETALLE DE INCIDENCIA (AJAX)
-    // =========================================================================
-    const detailModalEl = document.getElementById('incidentDetailModal');
-    const detailModalContent = document.getElementById('incidentDetailModalContent');
-    const detailModal = detailModalEl && window.bootstrap ? new bootstrap.Modal(detailModalEl) : null;
-
-    document.addEventListener('click', async (e) => {
-        const detailBtn = e.target.closest('[data-detail-url]');
-        if (!detailBtn || !detailModal || !detailModalContent) return;
-
-        const url = detailBtn.dataset.detailUrl;
-        detailModalContent.innerHTML = '<div class="modal-body text-center py-5 text-white-50">Cargando detalles de la incidencia...</div>';
-        detailModal.show();
-
-        try {
-            const response = await fetch(url, {
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'text/html',
-                },
-            });
-
-            if (!response.ok) {
-                throw new Error('Error al cargar el detalle');
-            }
-
-            detailModalContent.innerHTML = await response.text();
-        } catch (error) {
-            detailModalContent.innerHTML = '<div class="modal-body text-center py-4 text-danger">No se pudieron cargar los detalles de la incidencia.</div>';
-        }
-    });
-
-    // =========================================================================
-    // 5. SELECTOR DINÁMICO DE COMUNIDADES EN NUEVA INCIDENCIA (ADMIN)
+    // 4. SELECTOR DINÁMICO DE COMUNIDADES EN NUEVA INCIDENCIA (ADMIN)
     // =========================================================================
     const clientSelect = document.getElementById('client_id');
     const communityWrapper = document.getElementById('adminCommunityWrapper');
@@ -291,7 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================================
-    // 6. MODALES CRUD (CREAR / EDITAR)
+    // 5. MODALES CRUD (CREAR / EDITAR)
     // =========================================================================
     function getModalInstance(id) {
         const el = document.getElementById(id);
@@ -313,7 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (titleEl) titleEl.innerHTML = titleText;
     }
 
-    // --- 6.1 Empresa Gestora ---
+    // --- 5.1 Empresa Gestora ---
     document.querySelector('[data-open-create-company]')?.addEventListener('click', () => {
         configureCrudModal({
             formId: 'companyForm',
@@ -367,7 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
         getModalInstance('companyModal')?.show();
     });
 
-    // --- 6.2 Comunidad ---
+    // --- 5.2 Comunidad ---
     document.querySelector('[data-open-create-community]')?.addEventListener('click', () => {
         configureCrudModal({
             formId: 'communityForm',
@@ -409,7 +376,7 @@ document.addEventListener('DOMContentLoaded', () => {
         getModalInstance('communityModal')?.show();
     });
 
-    // --- 6.3 Zona ---
+    // --- 5.3 Zona ---
     document.querySelector('[data-open-create-zone]')?.addEventListener('click', () => {
         configureCrudModal({
             formId: 'zoneForm',
@@ -445,7 +412,7 @@ document.addEventListener('DOMContentLoaded', () => {
         getModalInstance('zoneModal')?.show();
     });
 
-    // --- 6.4 Técnico ---
+    // --- 5.4 Técnico ---
     document.querySelector('[data-open-create-technician]')?.addEventListener('click', () => {
         configureCrudModal({
             formId: 'technicianForm',
@@ -499,7 +466,7 @@ document.addEventListener('DOMContentLoaded', () => {
         getModalInstance('technicianModal')?.show();
     });
 
-    // --- 6.5 Especialidad ---
+    // --- 5.5 Especialidad ---
     document.querySelector('[data-open-create-speciality]')?.addEventListener('click', () => {
         configureCrudModal({
             formId: 'specialityForm',
@@ -543,7 +510,7 @@ document.addEventListener('DOMContentLoaded', () => {
         getModalInstance('specialityModal')?.show();
     });
 
-    // --- 6.6 Administrador ---
+    // --- 5.6 Administrador ---
     document.querySelector('[data-open-create-admin]')?.addEventListener('click', () => {
         configureCrudModal({
             formId: 'adminUserForm',
@@ -594,7 +561,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // =========================================================================
-    // 7. REAPERTURA AUTOMÁTICA DE MODAL TRAS ERROR DE VALIDACIÓN
+    // 6. REAPERTURA AUTOMÁTICA DE MODAL TRAS ERROR DE VALIDACIÓN
     // =========================================================================
     document.querySelectorAll('.modal[data-reopen="1"]').forEach((modalEl) => {
         if (window.bootstrap) {
