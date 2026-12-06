@@ -136,6 +136,13 @@ final class AdminPanelTest extends TestCase
             ->assertRedirect(route('admin.home'))
             ->assertSessionHasErrors('general');
 
+        // Y el panel muestra ese error al administrador
+        $this->actingAs($this->admin)
+            ->followingRedirects()
+            ->delete(route('admin.zones.destroy', $zone))
+            ->assertOk()
+            ->assertSee('No se puede eliminar la zona porque tiene comunidades asignadas.');
+
         $this->assertDatabaseHas('zones', ['id' => $zone->id]);
         $this->assertDatabaseHas('communities', ['id' => $community->id]);
     }
