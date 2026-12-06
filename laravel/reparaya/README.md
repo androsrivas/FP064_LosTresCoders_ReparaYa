@@ -1,6 +1,6 @@
 # Producto 3 · ReparaYa en Laravel
 
-Migración de la aplicación de gestión de reparaciones de **ReparaYa** del Producto 2 (PHP nativo) a **Laravel 13**. Los clientes particulares y las gestoras de fincas solicitan asistencias, y el administrador gestiona usuarios e incidencias.
+Migración de la aplicación de gestión de reparaciones de **ReparaYa** del Producto 2 (PHP nativo) a **Laravel 13**. Los clientes particulares y las gestoras de fincas solicitan asistencias, los técnicos las atienden desde su agenda y el administrador gestiona incidencias, técnicos, gestoras, comunidades, zonas y liquidaciones desde un panel unificado.
 
 - **Tecnología:** Laravel 13 (Eloquent, Blade, Form Requests, Policies), sin paquetes de autenticación externos.
 - **Base de datos:** MySQL, compartida con WordPress y el Producto 2 (migraciones propias de Laravel).
