@@ -67,7 +67,7 @@
                             @can('delete', $userItem)
                                 <form method="POST" action="{{ route('admin.users.destroy', $userItem) }}"
                                     class="d-inline"
-                                    onsubmit="return confirm('¿Seguro que deseas dar de baja a este usuario?');">
+                                    data-confirm="¿Seguro que deseas dar de baja a este usuario?">
                                     @csrf
                                     @method('DELETE')
                                     <input type="hidden" name="_from_panel" value="1">

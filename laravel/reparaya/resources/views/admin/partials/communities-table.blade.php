@@ -45,7 +45,7 @@
 
                         <form method="POST" action="{{ route('admin.communities.destroy', $community) }}"
                             class="d-inline"
-                            onsubmit="return confirm('¿Seguro que deseas eliminar esta comunidad?');">
+                            data-confirm="¿Seguro que deseas eliminar esta comunidad?">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-sm btn-outline-danger">

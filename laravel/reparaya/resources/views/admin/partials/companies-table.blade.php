@@ -57,7 +57,7 @@
                             </button>
 
                             <form method="POST" action="{{ route('admin.companies.destroy', $company) }}" class="d-inline"
-                                onsubmit="return confirm('¿Seguro que deseas eliminar esta empresa gestora?');">
+                                data-confirm="¿Seguro que deseas dar de baja esta empresa gestora?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-outline-danger">

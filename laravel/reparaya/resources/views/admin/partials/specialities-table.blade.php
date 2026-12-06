@@ -56,7 +56,7 @@
 
                         <form method="POST" action="{{ route('admin.specialities.destroy', $speciality) }}"
                             class="d-inline"
-                            onsubmit="return confirm('¿Seguro que deseas eliminar esta especialidad?');">
+                            data-confirm="¿Seguro que deseas eliminar esta especialidad?">
                             @csrf
                             @method('DELETE')
                             <input type="hidden" name="_from_panel" value="1">

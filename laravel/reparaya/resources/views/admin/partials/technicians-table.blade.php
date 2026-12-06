@@ -64,7 +64,7 @@
                             </button>
 
                             <form method="POST" action="{{ route('admin.technicians.destroy', $technician) }}" class="d-inline"
-                                onsubmit="return confirm('¿Seguro que deseas eliminar este técnico?');">
+                                data-confirm="¿Seguro que deseas dar de baja a este técnico?">
                                 @csrf
                                 @method('DELETE')
                                 <input type="hidden" name="_from_panel" value="1">

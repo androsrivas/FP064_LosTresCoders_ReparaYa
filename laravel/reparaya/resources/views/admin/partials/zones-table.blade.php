@@ -33,7 +33,7 @@
 
                         <form method="POST" action="{{ route('admin.zones.destroy', $zone) }}"
                             class="d-inline"
-                            onsubmit="return confirm('¿Seguro que deseas eliminar esta zona?');">
+                            data-confirm="¿Seguro que deseas eliminar esta zona?">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-sm btn-outline-danger">
