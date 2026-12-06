@@ -341,15 +341,15 @@ final class IncidentService
             return;
         }
 
-        $basePrice = (float) ($incident->speciality?->base_price ?? 0);
-        $commissionRate = (float) $managementCompany->commission_rate;
-        $amount = round($basePrice * ($commissionRate / 100), 2);
+        // Cast decimal:2 -> string; mismo cálculo que ven admin y gestora
+        $basePrice = $incident->speciality?->base_price ?? '0.00';
+        $commissionRate = $managementCompany->commission_rate;
 
         $incident->commission()->create([
             'management_company_id' => $managementCompany->id,
             'base_price' => $basePrice,
             'commission_rate' => $commissionRate,
-            'amount' => $amount,
+            'amount' => CommissionCalculator::amount($basePrice, $commissionRate),
             'finished_at' => $incident->finished_at ?? now(),
         ]);
     }
