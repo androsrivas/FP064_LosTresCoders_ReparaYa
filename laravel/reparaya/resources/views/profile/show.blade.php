@@ -176,7 +176,7 @@
                             <div class="mb-3">
                                 <label for="create_community_name" class="form-label small">Nombre de la comunidad</label>
                                 <input id="create_community_name" name="name" type="text"
-                                    value="{{ old('name') }}" required
+                                    value="{{ $hasCreateCommunityErrors ? old('name') : '' }}" required
                                     @class(['form-control', 'is-invalid' => $errors->createCommunity->has('name')])>
                                 @error('name', 'createCommunity')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -186,7 +186,7 @@
                             <div class="mb-3">
                                 <label for="create_community_address" class="form-label small">Dirección</label>
                                 <input id="create_community_address" name="address" type="text"
-                                    value="{{ old('address') }}" required
+                                    value="{{ $hasCreateCommunityErrors ? old('address') : '' }}" required
                                     @class(['form-control', 'is-invalid' => $errors->createCommunity->has('address')])>
                                 @error('address', 'createCommunity')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -199,7 +199,7 @@
                                     @class(['form-select', 'is-invalid' => $errors->createCommunity->has('zone_id')])>
                                     <option value="">Selecciona una zona...</option>
                                     @foreach ($zones as $zone)
-                                        <option value="{{ $zone->id }}" @selected((string) old('zone_id') === (string) $zone->id)>
+                                        <option value="{{ $zone->id }}" @selected($hasCreateCommunityErrors && (string) old('zone_id') === (string) $zone->id)>
                                             {{ $zone->name }}
                                         </option>
                                     @endforeach

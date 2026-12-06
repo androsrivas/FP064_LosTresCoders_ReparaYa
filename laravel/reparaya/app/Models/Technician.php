@@ -9,10 +9,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['user_id', 'full_name', 'speciality_id', 'is_available'])]
 class Technician extends Model
 {
+    use SoftDeletes;
+    
     protected function casts(): array
     {
         return ['is_available' => 'boolean'];

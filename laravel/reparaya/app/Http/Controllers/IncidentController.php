@@ -48,9 +48,16 @@ final class IncidentController extends Controller
     public function store(StoreIncidentRequest $request): RedirectResponse
     {
         try {
-            $this->incidentService->createForClient(Auth::user(), $request->validated());
+            $authUser = Auth::user();
+            $validated = $request->validated();
 
-            $targetRoute = $request->validated('redirect_to') ?? Auth::user()->role->homeRoute();
+            $targetClient = ($authUser->hasRole(\App\Enums\UserRole::Admin) && ! empty($validated['client_id']))
+                ? \App\Models\User::findOrFail((int) $validated['client_id'])
+                : $authUser;
+
+            $this->incidentService->createForClient($targetClient, $validated);
+
+            $targetRoute = $validated['redirect_to'] ?? $authUser->role->homeRoute();
 
             return redirect()
                 ->route($targetRoute)

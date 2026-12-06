@@ -11,7 +11,6 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
  * CRUD de usuarios del admin.
@@ -21,30 +20,6 @@ use Illuminate\View\View;
 final class UserController extends Controller
 {
     /**
-     * Listado de usuarios con filtro opcional por rol (?rol=) y por usuarios dados de baja (?bajas=1).
-     */
-    public function index(Request $request): View
-    {
-        $selectedRole = UserRole::tryFrom((string) $request->query('rol'));
-        $showTrashed = $request->boolean('bajas');
-
-        $users = User::query()
-            ->when($selectedRole, fn ($query) => $query->where('role', $selectedRole))
-            ->when($showTrashed, fn ($query) => $query->onlyTrashed())
-            ->orderBy('name')
-            ->get();
-
-        $roles = UserRole::cases();
-
-        return view('admin.users.index', compact('users', 'roles', 'selectedRole', 'showTrashed'));
-    }
-
-    public function create(): View
-    {
-        return view('admin.users.create');
-    }
-
-    /**
      * Da de alta un admin. El rol no viene del formulario: este CRUD solo crea admins.
      */
     public function store(StoreUserRequest $request): RedirectResponse
@@ -53,16 +28,7 @@ final class UserController extends Controller
         $user->role = UserRole::Admin;
         $user->save();
 
-        return redirect()
-            ->route('admin.users.index')
-            ->with('success', 'Administrador creado correctamente.');
-    }
-
-    public function edit(User $user): View
-    {
-        Gate::authorize('update', $user);
-
-        return view('admin.users.edit', compact('user'));
+        return $this->redirectAfterAction($request, 'Administrador creado correctamente.');
     }
 
     /**
@@ -80,29 +46,39 @@ final class UserController extends Controller
 
         $user->update($data);
 
-        return redirect()
-            ->route('admin.users.index')
-            ->with('success', 'Administrador actualizado correctamente.');
+        return $this->redirectAfterAction($request, 'Administrador actualizado correctamente.');
     }
 
     /**
      * Baja lógica (soft delete): se conserva el historial de incidencias y comentarios.
      */
-    public function destroy(User $user): RedirectResponse
+    public function destroy(Request $request, User $user): RedirectResponse
     {
         Gate::authorize('delete', $user);
 
         $user->delete();
 
-        return back()->with('success', "Usuario {$user->name} dado de baja.");
+        return $this->redirectAfterAction($request, "Usuario {$user->name} dado de baja.", backFallback: true);
     }
 
-    public function restore(User $user): RedirectResponse
+    public function restore(Request $request, User $user): RedirectResponse
     {
         Gate::authorize('restore', $user);
 
         $user->restore();
 
-        return back()->with('success', "Usuario {$user->name} restaurado.");
+        return $this->redirectAfterAction($request, "Usuario {$user->name} restaurado.", backFallback: true);
+    }
+
+    private function redirectAfterAction(Request $request, string $message, bool $backFallback = false): RedirectResponse
+    {
+        if ($request->boolean('_from_panel') || !$backFallback) {
+            return redirect()
+                ->route('admin.home')
+                ->with('active_tab', 'usuarios')
+                ->with('success', $message);
+        }
+
+        return back()->with('success', $message);
     }
 }

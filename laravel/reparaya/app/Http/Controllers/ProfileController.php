@@ -44,7 +44,7 @@ final class ProfileController extends Controller
             ->filter(fn($commission) => $commission->finished_at !== null)
             ->groupBy(fn($commission) => $commission->finished_at->format('Y-m'))
             ->map(function ($items, string $yearMonth) {
-                $date = Carbon::createFromFormat('Y-m', $yearMonth)->locale('es');
+                $date = Carbon::createFromFormat('!Y-m', $yearMonth)->locale('es');
 
                 return [
                     'period' => $yearMonth,
