@@ -202,6 +202,33 @@ final class AdminPanelTest extends TestCase
         $this->assertDatabaseMissing('zones', ['id' => $zone->id]);
     }
 
+    public function test_admin_cannot_assign_community_to_soft_deleted_management_company(): void
+    {
+        $manager = User::factory()->create(['role' => UserRole::PropertyManager]);
+        $company = ManagementCompany::create([
+            'user_id' => $manager->id,
+            'name' => 'Gestora de Baja S.L.',
+            'tax_id' => 'B99887766',
+            'contact_email' => 'baja@gestora.test',
+            'commission_rate' => 10.00,
+        ]);
+        $company->delete();
+
+        $zone = Zone::create(['name' => 'Sants']);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.communities.store'), [
+                'management_company_id' => $company->id,
+                'zone_id' => $zone->id,
+                'name' => 'Comunidad Sants 12',
+                'address' => 'Carrer de Sants 12, Barcelona',
+                'cadastral_ref' => '1111111DF2811S0001AA',
+            ])
+            ->assertSessionHasErrors('management_company_id');
+
+        $this->assertDatabaseCount('communities', 0);
+    }
+
     public function test_admin_can_soft_delete_and_restore_technician_with_user(): void
     {
         $speciality = $this->createSpeciality();
