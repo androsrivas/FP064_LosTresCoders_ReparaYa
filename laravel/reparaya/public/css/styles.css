@@ -240,3 +240,226 @@ p {
     color: #a4b0be !important;
     border-color: rgba(164, 176, 190, 0.3) !important;
 }
+
+/* Esquema oscuro nativo para inputs de fecha/hora, selects y scrollbars */
+input[type="datetime-local"],
+input[type="date"],
+input[type="time"],
+.form-control,
+.form-select {
+    color-scheme: dark !important;
+}
+
+/* Placeholders visibles sobre fondo oscuro */
+.form-control::placeholder,
+textarea::placeholder,
+input::placeholder {
+    color: rgba(255, 255, 255, 0.45) !important;
+    opacity: 1;
+}
+
+/* Icono del calendario en blanco nítido para inputs de fecha/hora */
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23e6edf3' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 16px 16px !important;
+    color: transparent !important;
+    filter: none !important;
+    opacity: 0.85 !important;
+    cursor: pointer !important;
+}
+
+input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover,
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="time"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1 !important;
+}
+
+/* Alertas Flash integradas en el tema oscuro */
+.alert-flash {
+    border-radius: 10px;
+    border: 1px solid transparent;
+    backdrop-filter: blur(6px);
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.alert-flash.alert-success {
+    background-color: rgba(25, 135, 84, 0.16) !important;
+    border-color: rgba(46, 213, 115, 0.4) !important;
+    color: #7bed9f !important;
+}
+
+.alert-flash.alert-danger {
+    background-color: rgba(220, 53, 69, 0.16) !important;
+    border-color: rgba(255, 71, 87, 0.4) !important;
+    color: #ff6b81 !important;
+}
+
+/* Tablas integradas dentro de .perfil-panel */
+.perfil-panel .table,
+.perfil-panel .table-dark {
+    --bs-table-bg: transparent !important;
+    --bs-table-color: var(--text-body) !important;
+    --bs-table-border-color: #2e3444 !important;
+    --bs-table-hover-bg: rgba(255, 183, 3, 0.05) !important;
+    --bs-table-hover-color: var(--text-primary) !important;
+    margin-bottom: 0 !important;
+}
+
+.perfil-panel .table > :not(caption) > * > *,
+.perfil-panel .table-dark > :not(caption) > * > * {
+    background-color: transparent !important;
+    border-bottom-color: #2e3444 !important;
+}
+
+.perfil-panel .table > tbody > tr:hover > *,
+.perfil-panel .table-dark > tbody > tr:hover > * {
+    background-color: rgba(9, 215, 252, 0.05) !important;
+}
+
+.table thead th {
+    background-color: rgba(255, 255, 255, 0.04);
+    color: var(--accent-yellow);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* ==========================================================================
+   AGENDA DE SERVICIOS (technician/agenda.blade.php)
+   ========================================================================== */
+
+#gridCalendarioMensual {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+}
+
+.celda-dia {
+    min-height: 105px;
+    height: 105px;
+    background-color: #1e222d;
+    border: 1px solid #2e3444;
+    border-radius: 8px;
+    padding: 6px;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.celda-dia::-webkit-scrollbar {
+    width: 3px;
+}
+
+.celda-dia::-webkit-scrollbar-thumb {
+    background: rgba(255, 183, 3, 0.45);
+    border-radius: 3px;
+}
+
+.celda-dia:hover {
+    border-color: rgba(255, 183, 3, 0.45);
+    background-color: #242936;
+}
+
+.celda-dia.fuera-mes {
+    opacity: 0.35;
+}
+
+.celda-dia.hoy {
+    border: 1px solid var(--accent-yellow);
+    box-shadow: inset 0 0 12px rgba(255, 183, 3, 0.12);
+}
+
+.evento-item {
+    font-size: 0.72rem;
+    padding: 3px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.evento-item:hover {
+    filter: brightness(1.12);
+    transform: translateX(1px);
+}
+
+.agenda-subcard {
+    background-color: #1e222d;
+}
+
+.agenda-subcard-inner {
+    background-color: #161922;
+}
+
+.agenda-incident-card {
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.agenda-incident-card:hover {
+    border-color: rgba(255, 183, 3, 0.5) !important;
+}
+
+.agenda-line-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.extra-small {
+    font-size: 0.76rem;
+}
+
+.stat-value-assigned {
+    color: #00d2d3;
+}
+
+.stat-value-in-progress {
+    color: #54a0ff;
+}
+
+.stat-value-finished {
+    color: #2ecc71;
+}
+
+/* Pestañas del Panel de Administración */
+#adminPanelTabs {
+    border-bottom-color: rgba(255, 255, 255, 0.15);
+}
+
+#adminPanelTabs .nav-link {
+    color: var(--bs-warning, #ffc107);
+    border: 1px solid transparent;
+    border-bottom: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+#adminPanelTabs .nav-link:hover:not(.active) {
+    border-color: rgba(255, 193, 7, 0.35);
+    background-color: rgba(255, 193, 7, 0.08);
+    color: #ffd54f;
+}
+
+#adminPanelTabs .nav-link.active {
+    background-color: var(--color-yellow, #f5b400);
+    border-color: var(--color-yellow, #f5b400);
+    color: #111317;
+    font-weight: 700;
+}
+
+#adminPanelTabs .nav-link.active .badge {
+    background-color: rgba(0, 0, 0, 0.25) !important;
+    color: #111317;
+    font-weight: 700;
+}

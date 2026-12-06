@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Incident;
 
 use App\Enums\Urgency;
 use App\Enums\UserRole;
+use App\Models\User;
 use App\Services\IncidentService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -23,14 +24,24 @@ class StoreIncidentRequest extends FormRequest
 
     /**
      * Reglas de validación aplicables a la creación de una incidencia.
-     *
+     * 
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         $user = $this->user();
+        $isAdmin = $user?->hasRole(UserRole::Admin) ?? false;
         $isGestora = $user?->hasRole(UserRole::PropertyManager) ?? false;
-        $managementCompanyId = $user?->managementCompany?->id;
+
+        $targetClient = $isAdmin && $this->filled('client_id')
+            ? User::with('managementCompany')->find((int) $this->input('client_id'))
+            : $user;
+
+        $targetIsGestora = $isAdmin
+            ? ($targetClient?->hasRole(UserRole::PropertyManager) ?? false)
+            : $isGestora;
+
+        $managementCompanyId = $targetClient?->managementCompany?->id;
 
         $isUrgent = $this->input('urgency') === Urgency::Urgent->value;
 
@@ -38,27 +49,37 @@ class StoreIncidentRequest extends FormRequest
             ? 'after:now'
             : 'after_or_equal:' . now()->addHours(IncidentService::MIN_HOURS_ADVANCE)->toDateTimeString();
 
+        $communityRules = $targetIsGestora
+            ? [
+                'required',
+                'integer',
+                Rule::exists('communities', 'id')->where(
+                    fn ($query) => $query->where('management_company_id', $managementCompanyId)
+                ),
+            ]
+            : ($isAdmin ? ['nullable', 'prohibited'] : ['prohibited']);
+
         return [
-            'speciality_id' => ['required', 'integer', 'exists:specialities,id'],
-            'community_id'  => $isGestora
+            'client_id' => $isAdmin
                 ? [
                     'required',
                     'integer',
-                    Rule::exists('communities', 'id')->where(
-                        fn ($query) => $query->where('management_company_id', $managementCompanyId)
-                    ),
+                    Rule::exists('users', 'id')
+                        ->whereNull('deleted_at')
+                        ->whereIn('role', [UserRole::Customer->value, UserRole::PropertyManager->value]),
                 ]
                 : ['prohibited'],
+            'speciality_id' => ['required', 'integer', 'exists:specialities,id'],
+            'community_id'  => $communityRules,
             'description'   => ['required', 'string', 'min:10', 'max:1000'],
             'urgency'       => ['required', Rule::enum(Urgency::class)],
             'service_date'  => ['required', 'date', $minDateRule],
             'address'       => ['required', 'string', 'min:5', 'max:255'],
+            'redirect_to'   => ['nullable', 'string', 'in:profile.show,admin.home'],
         ];
     }
 
     /**
-     * Mensajes de error personalizados en español.
-     *
      * @return array<string, string>
      */
     public function messages(): array
@@ -66,9 +87,11 @@ class StoreIncidentRequest extends FormRequest
         $hours = IncidentService::MIN_HOURS_ADVANCE;
 
         return [
+            'client_id.required'          => 'Debes seleccionar el cliente solicitante.',
+            'client_id.exists'            => 'El cliente seleccionado no es válido o está dado de baja.',
             'speciality_id.required'      => 'Debes seleccionar una especialidad técnica.',
             'speciality_id.exists'        => 'La especialidad seleccionada no es válida.',
-            'community_id.exists'         => 'La comunidad seleccionada no es válida.',
+            'community_id.exists'         => 'La comunidad seleccionada no pertenece a la gestora.',
             'community_id.required'       => 'Debes seleccionar una comunidad.',
             'community_id.prohibited'     => 'Un cliente particular no puede asociar una comunidad a la incidencia.',
             'description.required'        => 'La descripción de la incidencia es obligatoria.',

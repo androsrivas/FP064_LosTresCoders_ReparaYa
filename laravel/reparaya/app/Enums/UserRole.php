@@ -26,8 +26,8 @@ enum UserRole: string
         return match ($this) {
             self::Admin => 'admin.home',
             self::Technician => 'technician.home',
-            self::Customer => 'customer.home',
-            self::PropertyManager => 'manager.home'
+            self::Customer => 'home',
+            self::PropertyManager => 'profile.show'
         };
     }
 
@@ -37,32 +37,23 @@ enum UserRole: string
      * 
      * @return list<array{0: string, 1: string}>
      */
-    public function menu(): array
+   public function menu(): array
     {
         return match ($this) {
             self::Admin => [
-                ['Panel', 'admin.home'],
-                ['Incidencias', 'admin.incidents.index'],
-                ['Calendario', 'admin.calendar'],
-                ['Usuarios', 'admin.users.index'],
-                ['Técnicos', 'admin.technicians.index'],
-                ['Servicios', 'admin.specialities.index'],
-                ['Gestoras', 'admin.management-companies.index'],
-                ['Zonas', 'admin.zones.index'],
-                ['Liquidaciones', 'admin.settlements.index'],
+                ['Mis Gestiones', 'profile.show'],
+                ['Agenda', 'technician.home'],   
+                ['Panel Administrativo', 'admin.home'],
             ],
             self::Technician => [
+                ['Mis Gestiones', 'profile.show'],
                 ['Mi agenda', 'technician.home'],
             ],
             self::Customer => [
-                ['Inicio', 'customer.home'],
-                ['Mis incidencias', 'incidents.index'],
+                ['Mis Gestiones', 'profile.show'],
             ],
             self::PropertyManager => [
-                ['Mi panel', 'manager.home'],
-                ['Comunidades', 'manager.communities.index'],
-                ['Incidencias', 'incidents.index'],
-                ['Liquidaciones', 'manager.settlements.index'],
+                ['Mis Gestiones', 'profile.show'],
             ],
         };
     }
