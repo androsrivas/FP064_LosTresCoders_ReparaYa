@@ -263,6 +263,33 @@ final class AdminPanelTest extends TestCase
         ]);
     }
 
+    public function test_admin_must_register_incident_for_an_active_customer_or_property_manager(): void
+    {
+        $speciality = $this->createSpeciality();
+        $technicianUser = User::factory()->create(['role' => UserRole::Technician]);
+
+        $payload = [
+            'speciality_id' => $speciality->id,
+            'description' => 'Fuga de agua en la cocina del cliente.',
+            'urgency' => Urgency::Standard->value,
+            'service_date' => now()->addDays(5)->format('Y-m-d\TH:i'),
+            'address' => 'Carrer Balmes 50, Barcelona',
+            'redirect_to' => 'admin.home',
+        ];
+
+        // Sin cliente: no puede registrarse a nombre del propio admin
+        $this->actingAs($this->admin)
+            ->post(route('incidents.store'), $payload)
+            ->assertSessionHasErrors('client_id');
+
+        // Un técnico (o un admin) no es un cliente válido
+        $this->actingAs($this->admin)
+            ->post(route('incidents.store'), $payload + ['client_id' => $technicianUser->id])
+            ->assertSessionHasErrors('client_id');
+
+        $this->assertDatabaseCount('incidents', 0);
+    }
+
     private function createSpeciality(): Speciality
     {
         return Speciality::create([

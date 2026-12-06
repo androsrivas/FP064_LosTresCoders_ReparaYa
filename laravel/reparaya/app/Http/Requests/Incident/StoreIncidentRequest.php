@@ -60,11 +60,13 @@ class StoreIncidentRequest extends FormRequest
             : ($isAdmin ? ['nullable', 'prohibited'] : ['prohibited']);
 
         return [
-            'client_id'     => $isAdmin
+            'client_id' => $isAdmin
                 ? [
-                    'nullable',
+                    'required',
                     'integer',
-                    Rule::exists('users', 'id')->whereNull('deleted_at'),
+                    Rule::exists('users', 'id')
+                        ->whereNull('deleted_at')
+                        ->whereIn('role', [UserRole::Customer->value, UserRole::PropertyManager->value]),
                 ]
                 : ['prohibited'],
             'speciality_id' => ['required', 'integer', 'exists:specialities,id'],
