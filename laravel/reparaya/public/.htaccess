@@ -4,7 +4,11 @@
     </IfModule>
 
     RewriteEngine On
-    RewriteBase /producto3/
+    
+    # Calcula la URL base de esta carpeta (/producto3/ en local, /~uocx1/producto3/ en el servidor)
+    # y la guarda en %{ENV:BASE}. Así no hace falta RewriteBase en cada entorno.
+    RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
+    RewriteRule ^(.*)$ - [E=BASE:%1]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
@@ -22,5 +26,5 @@
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^ index.php [L]
+    RewriteRule ^ %{ENV:BASE}index.php [L]
 </IfModule>
