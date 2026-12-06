@@ -1,6 +1,6 @@
 # Producto 3 · ReparaYa en Laravel
 
-Migración de la aplicación de gestión de reparaciones de **ReparaYa** del Producto 2 (PHP nativo) a **Laravel 13**. Los clientes particulares y las gestoras de fincas solicitan asistencias, y el administrador gestiona usuarios e incidencias.
+Migración de la aplicación de gestión de reparaciones de **ReparaYa** del Producto 2 (PHP nativo) a **Laravel 13**. Los clientes particulares y las gestoras de fincas solicitan asistencias, los técnicos las atienden desde su agenda y el administrador gestiona incidencias, técnicos, gestoras, comunidades, zonas y liquidaciones desde un panel unificado.
 
 - **Tecnología:** Laravel 13 (Eloquent, Blade, Form Requests, Policies), sin paquetes de autenticación externos.
 - **Base de datos:** MySQL, compartida con WordPress y el Producto 2 (migraciones propias de Laravel).
@@ -108,14 +108,31 @@ Los tests usan una base de datos SQLite en memoria, así que **no tocan** la bas
 
 ## Funcionalidades
 
-**Incluidas:**
+**Todos los roles:**
 
-- Registro, inicio y cierre de sesión propios, con redirección al panel de cada rol (administrador, particular, gestora, técnico) y menú según el rol.
-- Perfil propio: consulta, edición de datos y cambio de contraseña.
-- Incidencias (particular y gestora): listado, alta, detalle y cancelación.
-- Usuarios (administrador): alta y edición de administradores, y baja lógica y restauración de administradores y particulares (un administrador no puede darse de baja a sí mismo). Los particulares se dan de alta ellos mismos desde el registro.
+- Página de inicio pública (`/`) con registro e inicio de sesión en ventanas modales. Tras iniciar sesión, cada rol va a su página y ve solo su menú.
+- **Mis Gestiones** (`/perfil`): datos del perfil, cambio de contraseña y listado de las incidencias propias, con alta, detalle y cancelación.
+- **Detalle de incidencia** en ventana modal (AJAX), con el historial de estados y un foro de comentarios entre el cliente, el técnico asignado y el administrador, abierto mientras la incidencia no esté finalizada ni cancelada.
 
-**Pendientes:** CRUD de técnicos y especialidades, gestión de incidencias por el administrador, calendario, gestoras, zonas y liquidaciones. Los enlaces del menú aparecen automáticamente cuando existe la ruta (`Route::has()` en el layout).
+**Gestora:**
+
+- Alta, edición y eliminación de **sus** comunidades.
+- Liquidaciones: comisiones de las incidencias finalizadas en sus comunidades, agrupadas por mes.
+
+**Técnico:**
+
+- Agenda (`/tecnico`) con sus incidencias asignadas: listado paginado (urgentes primero) y calendario mensual, semanal o diario.
+- Avance del estado en obra: *Asignada → En curso → Finalizada*.
+
+**Administrador:** panel unificado (`/admin`) con indicadores y una pestaña por sección:
+
+- **Incidencias:** alta a nombre de un particular o una gestora, asignación de un técnico compatible y disponible, modificación y cancelación administrativa.
+- **Empresas gestoras** (alta junto con su usuario, edición, baja lógica y restauración), **comunidades**, **zonas** y **liquidaciones** mensuales.
+- **Técnicos** (alta junto con su usuario, edición, baja lógica y restauración) y **especialidades**.
+- **Usuarios:** alta y edición de administradores, y baja lógica y restauración de administradores y particulares (un administrador no puede darse de baja a sí mismo).
+- Acceso a la agenda (`/tecnico`) con las incidencias de todos los técnicos.
+
+**API pública:** `GET /api/servicios/zonas` devuelve los servicios finalizados agrupados por zona (ver [Incidencias por zona](#incidencias-por-zona)).
 
 ---
 
@@ -129,18 +146,21 @@ laravel/reparaya/
 │   ├── Enums/              # UserRole, IncidentStatus, Urgency (valores del dominio)
 │   ├── Exceptions/Incident/# Excepciones de dominio de las incidencias
 │   ├── Http/
-│   │   ├── Controllers/    # Auth, Admin\UserController, IncidentController, ProfileController...
+│   │   ├── Controllers/    # Auth, Admin\ (panel y CRUD), Technician\AgendaController,
+│   │   │                   # Api\ServicioZonaController, IncidentController, ProfileController...
 │   │   ├── Middleware/     # EnsureUserHasRole (alias "role")
-│   │   └── Requests/       # Validación de cada formulario (Form Requests)
+│   │   ├── Requests/       # Validación de cada formulario (Form Requests)
+│   │   └── Resources/      # Formato JSON de la API (ServicioZonaResource)
 │   ├── Models/             # Modelos Eloquent y sus relaciones
-│   ├── Policies/           # IncidentPolicy, UserPolicy (quién puede hacer qué)
+│   ├── Policies/           # IncidentPolicy, CommunityPolicy, UserPolicy (quién puede hacer qué)
 │   └── Services/           # IncidentService, CommissionCalculator (reglas de negocio)
 ├── database/
 │   ├── migrations/         # Esquema de la base de datos
 │   └── seeders/            # Catálogo y datos de demostración
-├── resources/views/        # Vistas Blade (layout, auth, incidents, admin, profile...)
-├── routes/web.php          # Todas las rutas, agrupadas por rol
-└── tests/Feature/          # Tests de usuarios y de cancelación de incidencias
+├── public/js/              # JS por pantalla (adminPanel, agenda, profile...) y global (confirm, incidents)
+├── resources/views/        # Vistas Blade (layout, home, admin, technician, incidents, profile...)
+├── routes/                 # web.php (rutas agrupadas por rol) y api.php
+└── tests/                  # Feature/ (flujos HTTP por rol) y Unit/ (cálculo de comisiones)
 ```
 
 Todas las peticiones pasan primero por los mismos filtros:
@@ -150,8 +170,9 @@ Todas las peticiones pasan primero por los mismos filtros:
 
 A partir de aquí, el código se organiza según la complejidad de cada parte:
 
-- **Incidencias** (con reglas de negocio): `IncidentController` no contiene lógica, solo delega en `IncidentService`. El servicio aplica las reglas (antelación mínima, estados que permiten cancelar), comprueba la autorización con `IncidentPolicy` y guarda los cambios en una transacción. Si se incumple una regla, lanza una **excepción de dominio** (`app/Exceptions/Incident/`), que el controlador captura y muestra como mensaje de error.
-- **Usuarios y perfil** (CRUD sin reglas de negocio): el controlador trabaja directamente con el modelo Eloquent, sin capa de servicio. En `Admin\UserController`, la autorización se comprueba en el propio controlador con `Gate::authorize()` y `UserPolicy` (por ejemplo, un administrador no puede darse de baja a sí mismo). `ProfileController` no necesita Policy: solo actúa sobre el usuario autenticado (`$request->user()`).
+- **Incidencias** (con reglas de negocio): `IncidentController` no contiene lógica, solo delega en `IncidentService`. El servicio aplica las reglas de cada rol (alta y cancelación del cliente, avance del técnico, asignación, modificación y cancelación del administrador, comentarios), comprueba la autorización con `IncidentPolicy`, bloquea la fila (`lockForUpdate`) y guarda el cambio y su historial en una transacción. Si se incumple una regla, lanza una **excepción de dominio** (`app/Exceptions/Incident/`), que el controlador captura y muestra como mensaje de error.
+- **CRUD del administrador y perfil** (sin capa de servicio): los controladores de `Admin\` trabajan directamente con Eloquent. Las operaciones que tocan dos tablas (gestora o técnico + su usuario) van en `DB::transaction()`. Tras cada acción se vuelve al panel en la misma pestaña (`active_tab`), y si una regla impide la acción (por ejemplo, eliminar una zona con comunidades), el error se muestra en el panel. `Admin\UserController` comprueba la autorización con `Gate::authorize()` y `UserPolicy`. `ProfileController` no necesita Policy: solo actúa sobre el usuario autenticado (`$request->user()`).
+- **Interfaz**: Blade con Bootstrap, y JavaScript sin dependencias en `public/js/`. Las altas, ediciones y detalles se abren en ventanas modales. `confirm.js` (cualquier `<form data-confirm="…">`) e `incidents.js` (modal de detalle y foro) se cargan una sola vez en el layout.
 
 ---
 
@@ -159,20 +180,20 @@ A partir de aquí, el código se organiza según la complejidad de cada parte:
 
 Cada usuario tiene un único rol (`App\Enums\UserRole`). Al iniciar sesión se le redirige a su panel (`UserRole::homeRoute()`) y el menú muestra solo sus secciones (`UserRole::menu()`).
 
-| Rol | Valor en BD | Panel | Puede hacer |
+| Rol | Valor en BD | Página tras el login | Puede hacer |
 |---|---|---|---|
-| Administrador | `admin` | `/admin` | Gestionar usuarios (alta y edición de administradores; baja y restauración de administradores y particulares) |
-| Particular | `particular` | `/cliente` | Crear, consultar y cancelar sus propias incidencias |
-| Gestora | `gestora` | `/gestora` | Crear, consultar y cancelar sus propias incidencias |
-| Técnico | `tecnico` | `/tecnico` | Panel provisional (pendiente) |
+| Administrador | `admin` | `/admin` | Gestionar incidencias, gestoras, comunidades, zonas, liquidaciones, técnicos, especialidades y usuarios desde el panel; consultar la agenda de todos los técnicos |
+| Particular | `particular` | `/` (inicio) | Crear, consultar, comentar y cancelar sus incidencias desde Mis Gestiones |
+| Gestora | `gestora` | `/perfil` (Mis Gestiones) | Lo mismo que el particular, asociando cada incidencia a una de sus comunidades; gestionar sus comunidades y consultar sus liquidaciones |
+| Técnico | `tecnico` | `/tecnico` | Consultar su agenda, comentar y avanzar el estado de las incidencias que tiene asignadas |
 
 Todos los roles pueden consultar y editar su perfil (`/perfil`). El registro público (`/registro`) crea siempre un **particular**: el rol no se acepta desde el formulario.
 
 Los permisos se comprueban en tres niveles:
 
 1. **Middleware `role`** (`EnsureUserHasRole`): limita cada grupo de rutas a uno o más roles, por ejemplo `role:particular,gestora`. Si el rol no coincide, devuelve `403`.
-2. **Policies**: deciden sobre un registro concreto. `IncidentPolicy` solo permite ver o cancelar una incidencia a su propietario. `UserPolicy` limita qué usuarios puede editar, dar de baja o restaurar el administrador.
-3. **Consultas filtradas**: los listados solo cargan los registros del usuario autenticado (por ejemplo, `where('client_id', Auth::id())` en las incidencias), así que nunca se muestran datos ajenos.
+2. **Policies**: deciden sobre un registro concreto. `IncidentPolicy` permite ver y comentar una incidencia a su propietario, al técnico asignado y al administrador; cancelarla, solo al propietario; y avanzar su estado, solo al técnico asignado. `CommunityPolicy` limita cada comunidad a la gestora propietaria. `UserPolicy` limita qué usuarios puede editar, dar de baja o restaurar el administrador.
+3. **Consultas filtradas**: los listados solo cargan los registros del usuario autenticado (por ejemplo, `where('client_id', Auth::id())` en las incidencias, o `where('technician_id', …)` en la agenda del técnico), así que nunca se muestran datos ajenos.
 
 Los errores `403` se muestran con la vista `resources/views/errors/403.blade.php`, dentro del layout de la aplicación.
 
@@ -185,6 +206,12 @@ Los errores `403` se muestran con la vista `resources/views/errors/403.blade.php
 Estados (`App\Enums\IncidentStatus`): **Pendiente → Asignada → En curso → Finalizada**, o **Cancelada**. *Finalizada* y *Cancelada* son estados finales.
 
 Cada cambio de estado se guarda en `incident_status_logs` (estado anterior, estado nuevo, usuario y nota), dentro de la misma transacción que el cambio.
+
+| Quién | Cambio permitido |
+|---|---|
+| Técnico asignado | *Asignada → En curso → Finalizada*, un paso cada vez |
+| Administrador | Asignar técnico (*Pendiente/Asignada → Asignada*), modificar los datos o el estado y cancelar, solo mientras la incidencia está *Pendiente* o *Asignada*. No puede pasar de *Pendiente* a *Finalizada* |
+| Cliente | Cancelar (ver [Cancelación por el cliente](#cancelación-por-el-cliente)) |
 
 ### Alta de una incidencia
 
@@ -203,11 +230,23 @@ Cada cambio de estado se guarda en `incident_status_logs` (estado anterior, esta
 
 Las 48 horas están definidas una sola vez, en `IncidentService::MIN_HOURS_ADVANCE`. La validación y los mensajes de error también usan esta constante.
 
+### Asignación de técnicos
+
+Un técnico solo se puede asignar si tiene la **misma especialidad** que la incidencia y está **disponible** (`IncidentService::resolveCompatibleTechnician()`). La regla se aplica tanto al asignar como al modificar o finalizar la incidencia desde Administración.
+
 ### Comisiones de las gestoras
 
-`CommissionCalculator::amount()` es el único punto donde se calcula la comisión: precio base × porcentaje de la gestora. Trabaja en céntimos (enteros) para evitar errores de redondeo de coma flotante, y redondea el medio céntimo hacia arriba.
+Cuando una incidencia pasa a *Finalizada* y pertenece a una comunidad con empresa gestora, se registra **una sola** comisión. El precio base y el porcentaje se copian en ese momento, así que cambios posteriores en la especialidad o en la gestora no alteran las liquidaciones ya generadas.
 
-### Incidencias por zona 
+`CommissionCalculator::amount()` es el único punto donde se calcula el importe (precio base × porcentaje de la gestora), tanto en `IncidentService` como en los datos de demostración. Trabaja en céntimos (enteros) para evitar errores de redondeo de coma flotante, y redondea el medio céntimo hacia arriba.
+
+### Bajas y eliminaciones
+
+- **Baja lógica** (*soft delete*, con restauración): usuarios, técnicos y empresas gestoras. Al dar de baja un técnico o una gestora también se da de baja su usuario, y al restaurarlos se restauran los dos. Las incidencias conservan los datos del cliente aunque esté de baja (`Incident::client()` usa `withTrashed()`); un técnico con incidencias no se puede dar de baja.
+- **Eliminación bloqueada** para conservar el historial: una gestora con comunidades o comisiones, una zona con comunidades, una comunidad con incidencias, una especialidad con técnicos o incidencias, y un técnico con incidencias asignadas.
+- Las gestoras dadas de baja no se pueden elegir al crear comunidades, ni los usuarios de baja como cliente de una incidencia.
+
+### Incidencias por zona
 
 - El endpoint público `GET /api/servicios/zonas` agrega únicamente las incidencias en estado **Finalizada**.
 - **Incidencias de particulares (`"Sin zona"`):** como los clientes particulares no están asociados a ninguna comunidad de vecinos ni zona geográfica, sus incidencias finalizadas se agrupan bajo la etiqueta `"Sin zona"` (para que el bloque de WordPress sepa que puede llegar esa fila).
