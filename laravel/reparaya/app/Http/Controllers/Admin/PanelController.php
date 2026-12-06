@@ -118,7 +118,8 @@ final class PanelController extends Controller
 
     private function resolveActiveTab(Request $request): string
     {
-        $tab = $request->query('tab');
+        // Prioridad: ?tab= explícito > pestaña flasheada por el CRUD tras redirigir
+        $tab = $request->query('tab') ?? $request->session()->get('active_tab');
 
         return is_string($tab) && in_array($tab, self::ALLOWED_TABS, true)
             ? $tab

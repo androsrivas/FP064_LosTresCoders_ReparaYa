@@ -59,6 +59,13 @@ final class AdminPanelTest extends TestCase
             ->get(route('admin.home', ['tab' => 'pestana_inexistente']))
             ->assertOk()
             ->assertViewHas('activeTab', 'incidencias');
+
+        // Tras un CRUD, la pestaña flasheada en sesión se mantiene activa
+        $this->actingAs($this->admin)
+            ->withSession(['active_tab' => 'zonas'])
+            ->get(route('admin.home'))
+            ->assertOk()
+            ->assertViewHas('activeTab', 'zonas');
     }
 
     public function test_admin_can_create_soft_delete_and_restore_management_company_with_user(): void
