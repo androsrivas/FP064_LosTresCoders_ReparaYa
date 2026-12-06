@@ -8,34 +8,14 @@ use App\Http\Requests\Admin\SpecialityRequest;
 use App\Models\Speciality;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 final class SpecialityController extends Controller
 {
-    public function index(): View
-    {
-        $specialities = Speciality::withCount(['technicians', 'incidents'])
-            ->orderBy('name')
-            ->get();
-
-        return view('admin.specialities.index', compact('specialities'));
-    }
-
-    public function create(): View
-    {
-        return view('admin.specialities.create');
-    }
-
     public function store(SpecialityRequest $request): RedirectResponse
     {
         Speciality::create($request->validated());
 
         return $this->redirectAfterAction($request, 'Especialidad creada correctamente.');
-    }
-
-    public function edit(Speciality $speciality): View
-    {
-        return view('admin.specialities.edit', compact('speciality'));
     }
 
     public function update(SpecialityRequest $request, Speciality $speciality): RedirectResponse

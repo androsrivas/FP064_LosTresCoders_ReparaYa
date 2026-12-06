@@ -11,7 +11,6 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
 
 /**
  * CRUD de usuarios del admin.
@@ -20,30 +19,6 @@ use Illuminate\View\View;
  */
 final class UserController extends Controller
 {
-    /**
-     * Listado de usuarios con filtro opcional por rol (?rol=) y por usuarios dados de baja (?bajas=1).
-     */
-    public function index(Request $request): View
-    {
-        $selectedRole = UserRole::tryFrom((string) $request->query('rol'));
-        $showTrashed = $request->boolean('bajas');
-
-        $users = User::query()
-            ->when($selectedRole, fn($query) => $query->where('role', $selectedRole))
-            ->when($showTrashed, fn($query) => $query->onlyTrashed())
-            ->orderBy('name')
-            ->get();
-
-        $roles = UserRole::cases();
-
-        return view('admin.users.index', compact('users', 'roles', 'selectedRole', 'showTrashed'));
-    }
-
-    public function create(): View
-    {
-        return view('admin.users.create');
-    }
-
     /**
      * Da de alta un admin. El rol no viene del formulario: este CRUD solo crea admins.
      */
@@ -54,13 +29,6 @@ final class UserController extends Controller
         $user->save();
 
         return $this->redirectAfterAction($request, 'Administrador creado correctamente.');
-    }
-
-    public function edit(User $user): View
-    {
-        Gate::authorize('update', $user);
-
-        return view('admin.users.edit', compact('user'));
     }
 
     /**

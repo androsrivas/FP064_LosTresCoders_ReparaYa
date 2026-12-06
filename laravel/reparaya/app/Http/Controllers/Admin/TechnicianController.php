@@ -6,33 +6,14 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TechnicianRequest;
-use App\Models\Speciality;
 use App\Models\Technician;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\View\View;
 
 final class TechnicianController extends Controller
 {
-    public function index(): View
-    {
-        $technicians = Technician::with(['user', 'speciality'])
-            ->withCount('incidents')
-            ->orderBy('full_name')
-            ->get();
-
-        return view('admin.technicians.index', compact('technicians'));
-    }
-
-    public function create(): View
-    {
-        $specialities = Speciality::orderBy('name')->get();
-
-        return view('admin.technicians.create', compact('specialities'));
-    }
-
     public function store(TechnicianRequest $request): RedirectResponse
     {
         $data = $request->validated();
@@ -56,14 +37,6 @@ final class TechnicianController extends Controller
         });
 
         return $this->redirectAfterAction($request, 'Técnico creado correctamente.');
-    }
-
-    public function edit(Technician $technician): View
-    {
-        $technician->load('user');
-        $specialities = Speciality::orderBy('name')->get();
-
-        return view('admin.technicians.edit', compact('technician', 'specialities'));
     }
 
     public function update(TechnicianRequest $request, Technician $technician): RedirectResponse
