@@ -1,0 +1,36 @@
+{
+  "genesis-custom-blocks/estadisticas-zonas": {
+    "name": "estadisticas-zonas",
+    "title": "Estadísticas por zona",
+    "excluded": [],
+    "icon": "assessment",
+    "category": { "icon": null, "slug": "widgets", "title": "Widgets" },
+    "keywords": [],
+    "fields": {
+      "titulo": {
+        "location": "editor",
+        "width": "100",
+        "help": "",
+        "default": "Servicios realizados por zona",
+        "placeholder": "",
+        "maxlength": "",
+        "name": "titulo",
+        "label": "Titulo",
+        "control": "text",
+        "type": "string",
+        "order": 0
+      },
+      "mostrar_total": {
+        "location": "editor",
+        "width": "100",
+        "help": "",
+        "default": true,
+        "name": "mostrar_total",
+        "label": "Mostrar total",
+        "order": 1,
+        "control": "toggle",
+        "type": "boolean"
+      }
+    }
+  }
+}
