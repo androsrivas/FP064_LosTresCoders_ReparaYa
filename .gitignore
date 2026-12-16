@@ -16,20 +16,11 @@ laravel/reparaya/storage/logs/*
 laravel/reparaya/bootstrap/cache/*.php
 *.tar.gz
 
-# WordPress: no versionar el núcleo, solo el  propio
-wp-export
-wp-export/*
-www/wp-admin/
-www/wp-includes/
-www/wp-content/uploads/
-www/wp-content/plugins/*
+# WordPress: ignorar todo excepto el tema propio
+www/*
+!www/wp-content/
+www/wp-content/*
+!www/wp-content/themes/
 www/wp-content/themes/*
-www/wp-content/index.php
-www/wp-content/languages/*
-www/.htaccess
-www/wp-*.php
-www/index.php
-www/xmlrpc.php
-www/license.txt
-www/readme.html
+!www/wp-content/themes/reparaya-lostrescoders/
 reparaya.sql
