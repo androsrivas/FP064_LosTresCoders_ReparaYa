@@ -11,7 +11,7 @@ $mostrar_total = (bool) block_field( 'mostrar_total', false );
 $estadisticas = reparaya_get_estadisticas_zonas();
 $hay_error = is_wp_error( $estadisticas );
 
-if ( $hay_error ) {
+if ( $hay_error && defined( 'WP_DEBUG' ) && WP_DEBUG ) {
     // El detalle técnico va al log, nunca al visitante.
     error_log( sprintf(
         '[ReparaYa] Estadísticas por zona: %s - %s',
@@ -26,25 +26,38 @@ if ( $hay_error ) {
     <?php endif; ?>
 
     <?php if ( $hay_error ) : ?>
-        <p>Las estadísticas no están disponibles en este momento. Inténtalo de nuevo más tarde.</p>
+        <p class="reparaya-estadisticas__aviso" role="status">Las estadísticas no están disponibles en este momento. Inténtalo de nuevo más tarde.</p>
     <?php else : ?>
-        <ul>
-            <?php foreach ( $estadisticas['zonas'] as $zona) : ?>
-                <li>
-                    <strong><?php echo esc_html( $zona['zona'] ); ?>:</strong>
-                    <?php echo esc_html( sprintf(
-                        /* translators: 1: número de servicios, 2: porcentaje del total */
-                        _n( '%1$s servicio (%2$s %%)', '%1$s servicios (%2$s %%)', $zona['servicios'], 'reparaya-lostrescoders'),
-                        number_format_i18n( $zona['servicios'] ),
-                        number_format_i18n( $zona['porcentaje'], 1 )
-                    ) );
-                    ?>
-                </li>
-            <?php endforeach; ?>
-        </ul>
+        <div class="reparaya-estadisticas__contenedor">
+            <table class="reparaya-estadisticas__tabla">
+                <caption>Zonas ordenadas de mayor a menor número de servicios</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Zona</th>
+                        <th scope="col">Número de servicios</th>
+                        <th scope="col">Porcentaje del total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ( $estadisticas['zonas'] as $zona ) :  ?>
+                        <?php $destacada = $estadisticas['maximo'] > 0 && $zona['servicios'] === $estadisticas['maximo']; ?>
+                        <tr<?php echo $destacada ? ' class="es-destacada"' : ''; ?>>
+                            <th scope="row">
+                                <?php echo esc_html( $zona['zona'] ); ?>
+                                <?php if ( $destacada ) : ?>
+                                    <span class="reparaya-badge">Mayor actividad</span>
+                                <?php endif ?>
+                            </th>
+                            <td><?php echo esc_html( number_format_i18n( $zona['servicios'] ) ); ?></td>
+                            <td><?php echo esc_html( number_format_i18n( $zona['porcentaje'], 2 ) ); ?> %</td>
+                        </tr>
+                    <?php endforeach ?>
+                </tbody>
+            </table>
+        </div>
 
         <?php if( $mostrar_total ) : ?>
-            <p><strong>Total:</strong> <?php echo esc_html( number_format_i18n( $estadisticas['total'] ) ); ?></p>
+            <p class="reparaya-estadisticas__total"><strong>Total de servicios:</strong> <?php echo esc_html( number_format_i18n( $estadisticas['total'] ) ); ?></p>
         <?php endif; ?>
     <?php endif; ?>
 </section>
