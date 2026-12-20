@@ -41,6 +41,7 @@ if ( $hay_error && defined( 'WP_DEBUG' ) && WP_DEBUG ) {
                 <tbody>
                     <?php foreach ( $estadisticas['zonas'] as $zona ) :  ?>
                         <?php $destacada = $estadisticas['maximo'] > 0 && $zona['servicios'] === $estadisticas['maximo']; ?>
+                        <?php $decimales = floor( $zona['porcentaje'] ) === $zona['porcentaje'] ? 0 : 2; ?>
                         <tr<?php echo $destacada ? ' class="es-destacada"' : ''; ?>>
                             <th scope="row">
                                 <?php echo esc_html( $zona['zona'] ); ?>
@@ -49,7 +50,7 @@ if ( $hay_error && defined( 'WP_DEBUG' ) && WP_DEBUG ) {
                                 <?php endif ?>
                             </th>
                             <td><?php echo esc_html( number_format_i18n( $zona['servicios'] ) ); ?></td>
-                            <td><?php echo esc_html( number_format_i18n( $zona['porcentaje'], 2 ) ); ?> %</td>
+                            <td><?php echo esc_html( number_format_i18n( $zona['porcentaje'], $decimales ) ); ?> %</td>
                         </tr>
                     <?php endforeach ?>
                 </tbody>
