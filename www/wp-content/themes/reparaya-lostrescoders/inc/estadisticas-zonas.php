@@ -102,6 +102,12 @@ function reparaya_get_estadisticas_zonas() {
         return new WP_Error( 'reparaya_sin_datos', 'Ninguna zona válida' );
     }
 
+    // Orden propio: no dependemos del orden en que responda la API.
+    $zonas = reparaya_ordenar_zonas( $zonas );
+
+    // Mayor actividad: se calcula aparte para que no dependa del orden.
+    $maximo = max( array_column( $zonas, 'servicios' ) );
+
     // 6. Total: el del endpoint si coinciden con la suma; si no, la suma calculada.
     $suma = array_sum( array_column( $zonas, 'servicios' ) );
     $total = isset( $json['total_servicios_realizados'] )
@@ -111,5 +117,24 @@ function reparaya_get_estadisticas_zonas() {
         return array(
             'zonas' => $zonas,
             'total' => ( $total === $suma ) ? $total : $suma,
+            'maximo' => $maximo,
         );
+}
+
+/**
+ * Ordenar las zonas de mayor a menor número de servicios.
+ * En caso de empate, por nombre de zona (A-Z).
+ * 
+ * @param array $zonas Zonas ya validadas.
+ * @return array Zonas ordenadas.
+ */
+function reparaya_ordenar_zonas( $zonas ) {
+    usort( $zonas, function ( $a, $b ) {
+        // $b antes que $a = descendente.
+        $orden = $b['servicios'] <=> $a['servicios'];
+
+        return 0 !== $orden ? $orden : strcmp( $a['zona'], $b['zona'] );
+    } );
+
+    return $zonas;
 }

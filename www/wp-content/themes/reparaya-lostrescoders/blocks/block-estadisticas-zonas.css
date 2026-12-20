@@ -1,0 +1,75 @@
+/* Bloque «Estadísticas por zona». Colores y espacios: presets de theme.json. */
+.reparaya-estadisticas {
+    padding: var(--wp--preset--spacing--40);
+    background-color: var(--wp--preset--color--surface);
+    border: 1px solid var(--wp--preset--color--border);
+    border-radius: 12px;
+}
+
+.reparaya-estadisticas h2 {
+    margin-top: 0;
+}
+
+/* Si la tabla no cabe, se desplaza ella y no toda la página. */
+.reparaya-estadisticas__contenedor {
+    overflow-x: auto;
+}
+
+.reparaya-estadisticas__tabla {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.reparaya-estadisticas__tabla caption {
+    padding-bottom: var(--wp--preset--spacing--30);
+    font-size: var(--wp--preset--font-size--small);
+    text-align: left;
+}
+
+.reparaya-estadisticas__tabla th,
+.reparaya-estadisticas__tabla td {
+    padding: var(--wp--preset--spacing--20);
+    border-bottom: 1px solid var(--wp--preset--color--border);
+    text-align: right;
+}
+
+.reparaya-estadisticas__tabla th:first-child {
+    text-align: left;
+}
+
+.reparaya-estadisticas__tabla thead th {
+    color: var(--wp--preset--color--contrast);
+    font-size: var(--wp--preset--font-size--small);
+    vertical-align: bottom;
+}
+
+/* Cifras de ancho fijo, para comparar en vertical. */
+.reparaya-estadisticas__tabla td {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Zona con mayor actividad. */
+.reparaya-estadisticas__tabla .es-destacada {
+    background-color: var(--wp--preset--color--base);
+    color: var(--wp--preset--color--contrast);
+    font-weight: 700;
+}
+
+.reparaya-estadisticas__tabla .es-destacada th {
+    box-shadow: inset 3px 0 0 var(--wp--preset--color--primary);
+}
+
+.reparaya-estadisticas__total {
+    margin: var(--wp--preset--spacing--30) 0 0;
+    text-align: right;
+}
+
+.reparaya-estadisticas__aviso {
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .reparaya-estadisticas {
+        padding: var(--wp--preset--spacing--30);
+    }
+}
