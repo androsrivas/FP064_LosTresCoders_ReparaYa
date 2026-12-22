@@ -1,7 +1,7 @@
 <?php
 /**
  * Title: Banner de Asistencia y Urgencias ReparaYa
- * Slug: reparaya/cta-urgencias
+ * Slug: reparaya-lostrescoders/cta-urgencias
  * Categories: call-to-action, featured
  * Description: Bloque reutilizable con llamada a la acción para solicitar servicio o ver cobertura.
  */
@@ -31,11 +31,11 @@
 			<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"right","flexWrap":"wrap"}} -->
 			<div class="wp-block-buttons">
 				<!-- wp:button -->
-				<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="/contacto/">Contactar ahora</a></div>
+				<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( home_url( '/contacto/' ) ); ?>">Contactar ahora</a></div>
 				<!-- /wp:button -->
 
 				<!-- wp:button {"className":"is-style-outline"} -->
-				<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="/cobertura/">Ver cobertura</a></div>
+				<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( home_url( '/cobertura/' ) ); ?>">Ver cobertura</a></div>
 				<!-- /wp:button -->
 			</div>
 			<!-- /wp:buttons -->
