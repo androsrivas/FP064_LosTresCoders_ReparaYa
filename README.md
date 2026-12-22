@@ -9,7 +9,7 @@ El proyecto evoluciona a lo largo de cuatro productos, todos dentro del mismo re
 | 1        | Entorno Docker + AWS, Laravel y WordPress instalados   | raíz, `docker/`, `diagnostic/` | `/diagnostic`  |
 | 2        | Aplicación en PHP nativo con arquitectura MVC          | `producto2/`                   | `/producto2`   |
 | 3        | Aplicación en Laravel 13                               | `laravel/reparaya/`            | `/producto3`   |
-| 4        | Web institucional en WordPress                         | `www/`                         | `/`            |
+| 4        | Web institucional en WordPress                         | `producto4/`, `www/`                         | `/`            |
 
 ## Contenidos
 1. [Arquitectura](#arquitectura)
@@ -34,9 +34,10 @@ reparaya/
 │       ├── Dockerfile         # Imagen PHP + Apache
 │       └── 000-default.conf   # VirtualHost y Alias de Apache
 ├── producto2/                 # Producto 2: PHP nativo (MVC, sin framework)
+├── producto4/                 # Producto 4: README, contenido e imágenes de la web
 ├── laravel/
 │   └── reparaya/              # Producto 3: aplicación Laravel 13
-├── www/                       # Raíz web (/): WordPress (no se versiona, ver más abajo)
+├── www/                       # Raíz web (/): WordPress (solo se versiona el tema propio)
 ├── .env                       # Variables de Docker Compose (NO se sube a Git)
 ├── .env.example               # Plantilla de variables
 ├── .gitignore
@@ -183,13 +184,23 @@ En resumen:
 - Dentro del contenedor `web`: `composer install`, `php artisan key:generate`, `php artisan migrate` y `php artisan db:seed`.
 - Para tener datos de prueba: `php artisan db:seed --class=DemoSeeder`.
 
+### Producto 4 (`producto4/`)
+
+Web institucional en WordPress con un tema de bloques propio y un bloque que muestra los servicios realizados por zona con datos del Producto 3. La guía completa está en [`producto4/README.md`](producto4/README.md): versiones, endpoint, instalación, contenido y despliegue.
+
+En resumen, con WordPress ya instalado (apartado siguiente):
+
+- Instala Genesis Custom Blocks, activa el tema `reparaya-lostrescoders` e importa el JSON del bloque.
+- Define `REPARAYA_API_URL` en `wp-config.php`.
+- Ejecuta los scripts de `producto4/contenido/` para crear las páginas, las noticias y sus imágenes.
+
 ### WordPress (`www/`)
 
-WordPress se instala en la raíz web (`www/` → `/var/www/html`) y se ejecuta en el contenedor `web`. **La carpeta `www/` no se versiona en Git**: cada integrante descarga WordPress en local.
+WordPress se instala en la raíz web (`www/` → `/var/www/html`) y se ejecuta en el contenedor `web`. **La carpeta `www/` no se versiona en Git**, salvo el tema propio: cada integrante descarga WordPress en local.
 
 | Dato                    | Valor                                                                      |
 |-------------------------|----------------------------------------------------------------------------|
-| Versión de WordPress    | `<indicar la versión instalada>` (se ve en `www/wp-includes/version.php`)   |
+| Versión de WordPress    | `7.1.3` (se ve en `www/wp-includes/version.php`)   |
 | PHP / extensiones       | Las de la imagen `docker/web/Dockerfile` (`mysqli`, `gd`, `zip`, `mbstring`, `intl`, `exif`...) |
 | Base de datos           | `DB_DATABASE` (la **misma** que usan Producto 2 y Laravel)                 |
 | Servidor de BBDD        | `db` (nombre del servicio, **no** `localhost`)                             |
@@ -370,16 +381,18 @@ WordPress queda instalado en la raíz del dominio (o en la ubicación que indiqu
 
 - Transferir los archivos de WordPress por SFTP (la misma versión que en local).
 - Crear el `wp-config.php` directamente en el servidor, con las credenciales de la base de datos de AWS y `$table_prefix = 'wp_';`. No se copia el de local.
-- Importar a la base de datos de AWS **solo las tablas `wp_*`** y cambiar las URL (`home` y `siteurl`) por las del dominio. **No hacer un reemplazo de texto sobre el SQL**: WordPress guarda datos serializados y se corrompen. Usar un plugin de migración o una herramienta que los gestione.
-- Guardar de nuevo los enlaces permanentes (*Ajustes → Enlaces permanentes*) para regenerar el `.htaccess`.
-- Comprobar que los permisos de `wp-content/` permiten subir archivos, sin recurrir a `777`.
+- Crear el contenido con los scripts de `producto4/contenido/`, sin importar un volcado de la base de datos: arrastraría la URL, los plugins y los usuarios de local.
+- Activar los enlaces permanentes y añadir a mano sus reglas al `.htaccess`, porque WordPress no puede escribir en él.
+- El panel no puede subir archivos: los temas, los plugins y las imágenes se suben por SSH, sin recurrir a permisos `777`.
+
+Los pasos completos están en el [README del Producto 4](producto4/README.md#despliegue-en-aws).
 
 ----
 
 ## Flujo de trabajo con Git
 
 - **Nunca** se sube `.env`, `producto2/config/config.php`, `laravel/reparaya/.env`, `laravel/reparaya/vendor` ni `www/wp-config.php`. Verifica que `.gitignore` los excluye.
-- **WordPress no se versiona.** El núcleo, los temas y plugins descargados y las subidas se bajan en local (ver [WordPress](#wordpress-www)). Solo se versionarán los temas o plugins propios que se creen en el Producto 4.
+- **WordPress no se versiona**, excepto el tema propio `www/wp-content/themes/reparaya-lostrescoders/`. El núcleo, los plugins y las subidas se descargan o se crean en local (ver [WordPress](#wordpress-www)).
 - Solo hay **un** repositorio Git, en la raíz. No debe haber ninguna carpeta `.git` dentro de `laravel/reparaya` ni de `producto2`.
 - Una rama por funcionalidad, con *pull request* hacia la rama de integración del producto en curso (en el Producto 3, `migration/laravel`). Esa rama se fusiona en `main` en cada entrega. Detalles en el [README del Producto 3](laravel/reparaya/README.md#flujo-de-trabajo-con-git).
 - Commits pequeños y descriptivos en una línea, ej. `Añadir CRUD de clientes`. Cada integrante debe tener configurado su `user.name` y `user.email`.
@@ -410,7 +423,7 @@ laravel/reparaya/storage/logs/*
 www/*
 ```
 
-Cuando se cree un tema propio en el Producto 4, se puede versionar solo ese tema añadiendo excepciones:
+La excepción es el tema propio del Producto 4, que sí se versiona:
 
 ```gitignore
 www/*
@@ -418,7 +431,7 @@ www/*
 www/wp-content/*
 !www/wp-content/themes/
 www/wp-content/themes/*
-!www/wp-content/themes/<tema-reparaya>/
+!www/wp-content/themes/reparaya-lostrescoders/
 ```
 
 ### Si ya has añadido WordPress a Git
