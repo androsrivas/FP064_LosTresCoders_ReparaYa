@@ -27,7 +27,7 @@ function reparaya_estadisticas_url() {
 /**
  * Pide las estadísticas al endpoint y valida la respuesta paso a paso.
  * 
- * @return array|WP_Error Array con 'zonas' y 'total', o WP_Error con un código propio por cada fallo.
+ * @return array|WP_Error Array con 'zonas', 'total' y maximo, o WP_Error con un código propio por cada fallo.
  */
 function reparaya_get_estadisticas_zonas() {
     $respuesta = wp_remote_get(
